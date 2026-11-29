@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Devlog | Kettle Forge Studios</title>
-<meta name="description" content="Short notes from Kettle Forge Studios on what changed in our apps, games and tools.">
+<title>Signal log</title>
+<meta name="description" content="A log of signals received, oldest at the bottom.">
 <meta name="theme-color" content="#14090A">
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
@@ -37,8 +37,20 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tx .garble{color:var(--dim);text-shadow:none}
 .tx.flick{animation:flick .09s steps(2) infinite}.tx.drop{opacity:.12;transition:none}
 @keyframes flick{50%{opacity:.55}}
+.rx{padding:28px 0 8px;margin:0 0 26px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.rx-line{color:var(--gold);font-size:14px;letter-spacing:.06em;margin:0 0 6px;text-shadow:0 0 6px rgba(255,201,51,.35)}
+.rx h1{margin:0;font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;font-size:clamp(44px,12vw,72px);letter-spacing:.06em;line-height:1;color:var(--text)}
+.rx-sub{color:var(--dim);font-size:13px;margin:8px 0 0}
+.dots::after{content:"";animation:dots 1.6s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),rgba(255,201,51,.08));opacity:.45}
+.timeline .kf-card{position:relative;overflow:visible}
+.timeline .kf-card::before{content:"";position:absolute;left:-30px;top:22px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);box-shadow:0 0 10px rgba(255,201,51,.45)}
+.timeline .kf-card .card-head{border-radius:16px 16px 0 0}.timeline .kf-card .card-body{border-radius:0 0 16px 16px}
+.post-date time{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.04em}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.tx .cur,.tx button.big.popped,.tx.flick{animation:none}}
+@media (prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}.tx .cur,.tx button.big.popped,.tx.flick{animation:none}}
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
 <link rel="stylesheet" href="/assets/site.css">
@@ -46,48 +58,47 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 <body class="tex-6">
 <script src="/assets/bg/textures.js"></script>
 <main>
-<nav class="site-top"><a class="home" href="/"><img src="/assets/brand/kfs-mark.svg" alt=""><span>Kettle Forge <b>Studios</b></span></a></nav>
-
-<header class="page-head">
-  <img class="head-icon" src="/assets/brand/kfs-mark.svg" alt="">
-  <h1>Devlog</h1>
-  <span class="kicker">Kettle Forge Studios</span>
-  <hr class="rule">
-  <p class="tagline">Short notes on what changed in our apps, games and tools. Newest first.</p>
+<header class="rx">
+  <p class="rx-line">&gt;&gt; receiving<span class="dots" aria-hidden="true"></span></p>
+  <h1>Signal log</h1>
+  <p class="rx-sub">intercepted transmissions &middot; newest first</p>
 </header>
 
 <!--
-  HOW TO ADD A POST
+  HOW TO ADD A SIGNAL
+  The page is a mysterious signal log that is also the studio's timeline:
+  no branding at the top, newest signal on top, one node per signal.
   Style rule (owner's choice): every deployment update is a short radio
   transmission, all in the same frame:
     >> INCOMING TRANSMISSION
-    >> SIGNAL: KFS-NN            (next number: KFS-03, KFS-04...)
+    >> SIGNAL NNN                (next number: SIGNAL 003, 004...)
     >> MM.DD.YYYY · H:MM AM CST  (Central time of the deploy it marks, 12-hour)
     (blank line, then a few short lowercase lines)
     >> END TRANSMISSION
   Corruption rule (owner's choice): the body lines are always a little
   damaged, like a weak signal: about one spot per line, a letter or two
-  swapped for _ # or --, and keep every line easy to work out. Never damage the frame lines
-  (header, signal, stamp, END) or names that would be hard to guess (like
-  ESP32-S3). Optional: data-glitch / data-drop on the <pre> add live static
-  breakups while it types (see KFS-02).
-  Copy the newest <article> block, paste it right under this comment (newest
-  on top), and change: the article id (kfs-NN), the card title
-  (Transmission NNN), the card date and the "SIGNAL DETECTED" line, the stamp
-  and the body lines. The card date is the date in the stamp. The id makes a
-  direct link, like kettleforgestudios.com/devlog#kfs-02.
-  Keep posts to what is already out: no prices, no plans that aren't built.
+  swapped for _ # or --, and keep every line easy to work out. Never damage
+  the frame lines or names that would be hard to guess (like ESP32-S3).
+  Optional: data-glitch / data-drop on the <pre> add live static breakups
+  while it types (see SIGNAL 002).
+  Copy the newest <article> block, paste it at the top inside
+  <div class="timeline">, and change: the id (signal-NNN), the card title
+  (Signal NNN), the card date (MM.DD.YYYY, same as the stamp), the
+  "SIGNAL NNN DETECTED" line, the stamp and the body lines. The id makes a
+  direct link, like kettleforgestudios.com/devlog#signal-002.
+  Keep signals to what is already out: no prices, no plans that aren't built.
 -->
 
-<article class="kf-card" id="kfs-02">
+<div class="timeline">
+<article class="kf-card" id="signal-002">
   <div class="card-head">
-    <h2>Transmission 002</h2>
-    <span class="post-date"><a href="#kfs-02"><time datetime="2026-11-29">Nov 29, 2026</time></a></span>
+    <h2>Signal 002</h2>
+    <span class="post-date"><a href="#signal-002"><time datetime="2026-11-29">11.29.2026</time></a></span>
   </div>
   <div class="card-body">
-<div class="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-02</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
-<pre class="tx wait" aria-label="Transmission 002" data-glitch="16,39,61" data-drop="39"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
-&gt;&gt; SIGNAL: KFS-02
+<div class="tune"><span>&gt;&gt; SIGNAL 002 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Signal 002" data-glitch="16,39,61" data-drop="39"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL 002
 &gt;&gt; 11.29.2026 &middot; 3:24 AM CST</span>
 
 new device dete#ted: ESP32-S3.
@@ -97,15 +108,15 @@ plug in. fl_sh.
   </div>
 </article>
 
-<article class="kf-card" id="kfs-01">
+<article class="kf-card" id="signal-001">
   <div class="card-head">
-    <h2>Transmission 001</h2>
-    <span class="post-date"><a href="#kfs-01"><time datetime="2026-11-22">Nov 22, 2026</time></a></span>
+    <h2>Signal 001</h2>
+    <span class="post-date"><a href="#signal-001"><time datetime="2026-11-22">11.22.2026</time></a></span>
   </div>
   <div class="card-body">
-<div class="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-01</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
-<pre class="tx wait" aria-label="Transmission 001"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
-&gt;&gt; SIGNAL: KFS-01
+<div class="tune"><span>&gt;&gt; SIGNAL 001 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Signal 001"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL 001
 &gt;&gt; 11.22.2026 &middot; 1:41 AM CST</span>
 
 pop.
@@ -119,11 +130,10 @@ popopopop_popop
 <p class="tap-hint">Tap a POP.</p>
   </div>
 </article>
+</div>
 
 <footer class="kf-footer">
   <p><a href="/">&lt; return to base</a></p>
-  <p>Contact: <a href="mailto:support@kettleforgestudios.com">support@kettleforgestudios.com</a></p>
-  <p>&copy; 2026 Kettle Forge Studios</p>
 </footer>
 </main>
 <script>
