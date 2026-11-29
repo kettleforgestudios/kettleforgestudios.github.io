@@ -26,6 +26,19 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 <style>
 #flash esp-web-install-button { --esp-tools-button-color:var(--gold); --esp-tools-button-text-color:var(--bg); }
+#flash-any label { display:block; font-weight:700; margin:14px 0 6px; }
+#flash-any input[type=file], #flash-any input[type=text] { width:100%; max-width:420px; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:9px 12px; }
+#flash-any input[type=text] { max-width:200px; font-family:ui-monospace,Consolas,monospace; }
+#flash-any input[type=file]::file-selector-button { font:inherit; font-weight:700; color:var(--bg); background:var(--gold); border:0; border-radius:8px; padding:6px 12px; margin-right:12px; cursor:pointer; }
+#flash-any .check { display:flex; align-items:center; gap:10px; font-weight:400; }
+#flash-any .check input { width:18px; height:18px; accent-color:var(--gold); }
+#flash-any .note { color:var(--dim); font-size:14px; margin:6px 0 0; }
+#flash-any button { font:inherit; font-weight:700; color:var(--bg); background:var(--gold); border:0; border-radius:10px; padding:11px 20px; margin:18px 0 0; cursor:pointer; }
+#flash-any button:disabled { opacity:.5; cursor:default; }
+#flash-any .result { margin:16px 0 0; }
+#flash-any .chip { font-weight:700; color:var(--gold); }
+#flash-any progress { width:100%; height:12px; accent-color:var(--gold); }
+#flash-any pre { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12px; line-height:1.45; max-height:220px; overflow:auto; white-space:pre-wrap; color:var(--dim); margin:12px 0 0; }
 </style>
 </head>
 <body class="tex-6">
@@ -64,6 +77,37 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
       <span slot="not-allowed">Open this page over HTTPS to flash over USB.</span>
     </esp-web-install-button>
     <noscript><p>Enable JavaScript to flash over USB, or use <a href="#downloads">the ZIP download</a>.</p></noscript>
+    <p class="note" style="color:var(--dim);font-size:14px;margin:14px 0 0">Have a different firmware file? Use <a href="#flash-any">Flash any .bin</a> below.</p>
+  </div>
+</section>
+
+<section class="kf-card" id="flash-any">
+  <div class="card-head">
+    <h2>Flash any .bin</h2>
+    <p class="blurb">Install a firmware file from your own device onto any ESP32-family board.</p>
+  </div>
+  <div class="card-body">
+    <p>Pick a <code>.bin</code> file, set where it goes in flash, then connect the board. The flasher shows which chip it found before writing. A file built for a different board can leave it unable to boot until you flash a correct one, so double-check the file.</p>
+    <form id="fa-form" onsubmit="return false">
+      <label for="fa-file">Firmware file</label>
+      <input type="file" id="fa-file" accept=".bin,application/octet-stream">
+      <p class="note" id="fa-file-info"></p>
+
+      <label for="fa-offset">Flash offset</label>
+      <input type="text" id="fa-offset" value="0x0" inputmode="text" autocomplete="off" spellcheck="false">
+      <p class="note">Merged images (one file with bootloader, partitions and app, like the Husk OS <code>-USB.bin</code>) go at <code>0x0</code>. A plain app image usually goes at <code>0x10000</code>. Check your firmware’s instructions if you’re not sure.</p>
+
+      <label class="check"><input type="checkbox" id="fa-erase"> Erase the whole flash first (wipes saved settings)</label>
+
+      <button type="button" id="fa-go">Connect and flash</button>
+    </form>
+    <div class="result" id="fa-result" hidden>
+      <p>Chip: <span class="chip" id="fa-chip">not connected</span></p>
+      <progress id="fa-progress" max="100" value="0"></progress>
+      <p class="note" id="fa-status"></p>
+      <pre id="fa-log"></pre>
+    </div>
+    <p class="note" id="fa-unsupported" hidden>USB flashing needs Chrome or Edge on a computer. This browser doesn’t support it.</p>
   </div>
 </section>
 
@@ -100,4 +144,90 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
   <p>Contact: <a href="mailto:support@kettleforgestudios.com">support@kettleforgestudios.com</a></p>
   <p>&copy; 2026 Kettle Forge Studios · Kettle Forge Labs</p>
 </footer>
+<script type="module">
+// "Flash any .bin": uses Espressif's esptool-js (Apache-2.0) over Web Serial.
+import { ESPLoader, Transport } from "https://unpkg.com/esptool-js@0.7.1/bundle.js";
+
+const $ = (id) => document.getElementById(id);
+const fileIn = $("fa-file"), offIn = $("fa-offset"), eraseIn = $("fa-erase"), go = $("fa-go");
+const result = $("fa-result"), chipEl = $("fa-chip"), bar = $("fa-progress"), status = $("fa-status"), logEl = $("fa-log");
+
+if (!("serial" in navigator)) { $("fa-form").hidden = true; $("fa-unsupported").hidden = false; }
+
+// Chip ids stored in ESP image headers (byte 12-13), used only to warn about a mismatch.
+const IMAGE_CHIPS = { 0:"ESP32", 2:"ESP32-S2", 5:"ESP32-C3", 9:"ESP32-S3", 12:"ESP32-C2", 13:"ESP32-C6", 16:"ESP32-H2", 18:"ESP32-P4", 20:"ESP32-C61", 23:"ESP32-C5" };
+
+const log = (t) => { logEl.textContent += t; logEl.scrollTop = logEl.scrollHeight; };
+const terminal = { clean() { logEl.textContent = ""; }, writeLine(t) { log(t + "\n"); }, write(t) { log(t); } };
+const say = (t) => { status.textContent = t; };
+
+fileIn.addEventListener("change", () => {
+  const f = fileIn.files[0];
+  $("fa-file-info").textContent = f ? `${f.name} · ${(f.size / 1024).toFixed(1)} KB` : "";
+});
+
+function parseOffset(v) {
+  v = v.trim().toLowerCase();
+  if (!/^(0x[0-9a-f]+|[0-9]+)$/.test(v)) return NaN;
+  const n = v.startsWith("0x") ? parseInt(v, 16) : parseInt(v, 10);
+  return n % 4096 === 0 ? n : NaN;   // flash writes must start on a 4 KB sector
+}
+
+// Find the chip a file was built for, if it carries an ESP image header we can read.
+function imageChip(data, offset, chip) {
+  const spots = [0];
+  if (offset === 0 && chip.BOOTLOADER_FLASH_OFFSET) spots.unshift(chip.BOOTLOADER_FLASH_OFFSET);
+  for (const at of spots) {
+    if (data.length > at + 16 && data[at] === 0xE9) return data[at + 12] | (data[at + 13] << 8);
+  }
+  return null;
+}
+
+go.addEventListener("click", async () => {
+  const f = fileIn.files[0];
+  if (!f) { alert("Pick a .bin file first."); return; }
+  const offset = parseOffset(offIn.value);
+  if (Number.isNaN(offset)) { alert("Enter the offset as hex like 0x10000 (or decimal). It has to be a multiple of 0x1000."); return; }
+
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch { return; }  // closed the picker
+
+  go.disabled = true; fileIn.disabled = offIn.disabled = eraseIn.disabled = true;
+  result.hidden = false; logEl.textContent = ""; bar.value = 0; chipEl.textContent = "connecting…";
+  let transport;
+  try {
+    const data = new Uint8Array(await f.arrayBuffer());
+    transport = new Transport(port, false);
+    const loader = new ESPLoader({ transport, baudrate: 460800, romBaudrate: 115200, terminal, debugLogging: false });
+    say("Connecting. If it hangs, unplug the board, hold BOOT, plug it back in and try again.");
+    const chipName = await loader.main();
+    chipEl.textContent = chipName;
+
+    const built = loader.chip.CHIP_NAME === "ESP8266" ? null : imageChip(data, offset, loader.chip);
+    if (built !== null && built !== loader.chip.IMAGE_CHIP_ID) {
+      const name = IMAGE_CHIPS[built] || `chip id ${built}`;
+      if (!confirm(`This file looks like it was built for ${name}, but the board is ${chipName}. Flash it anyway?`)) {
+        say("Stopped. Nothing was written."); return;
+      }
+    }
+
+    say(`Writing ${f.name} at 0x${offset.toString(16)}…`);
+    await loader.writeFlash({
+      fileArray: [{ data, address: offset }],
+      flashMode: "keep", flashFreq: "keep", flashSize: "keep",
+      eraseAll: eraseIn.checked, compress: true,
+      reportProgress: (_i, written, total) => { bar.value = Math.round((written / total) * 100); },
+    });
+    bar.value = 100;
+    await loader.after("hard_reset");
+    say("Done. The board was reset. If it doesn’t start, unplug it and plug it back in.");
+  } catch (e) {
+    chipEl.textContent === "connecting…" && (chipEl.textContent = "not found");
+    say("Flashing failed: " + (e && e.message ? e.message : e));
+  } finally {
+    try { if (transport) await transport.disconnect(); } catch {}
+    go.disabled = false; fileIn.disabled = offIn.disabled = eraseIn.disabled = false;
+  }
+});
+</script>
 </main></body></html>
