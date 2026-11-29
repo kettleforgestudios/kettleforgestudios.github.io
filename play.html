@@ -798,8 +798,11 @@
   // 'seed-room' is Planting Puzzle's old link name, still accepted so old links keep working.
   const gameParam = new URLSearchParams(location.search).get('game');
   const plantingPuzzle = gameParam === 'planting-puzzle' || gameParam === 'seed-room';
-  const BUILTIN_ROM_URL = plantingPuzzle ? '/assets/play/planting-puzzle.gbc' : '/assets/play/kernel-drop.gb';
-  const BUILTIN_ROM_NAME = plantingPuzzle ? 'Planting Puzzle' : 'Kernel Drop';
+  // Kip's Parlor (/play?game=kips-parlor) is synced by .github/workflows/sync-kips-parlor.yml.
+  const kipsParlor = gameParam === 'kips-parlor';
+  const BUILTIN_ROM_URL = kipsParlor ? '/assets/play/kips-parlor.gbc'
+    : plantingPuzzle ? '/assets/play/planting-puzzle.gbc' : '/assets/play/kernel-drop.gb';
+  const BUILTIN_ROM_NAME = kipsParlor ? "Kip's Parlor" : plantingPuzzle ? 'Planting Puzzle' : 'Kernel Drop';
   document.getElementById('btnLoadBuiltIn').textContent = 'Play ' + BUILTIN_ROM_NAME;
   const DB_NAME = 'kettlecade_pocket_v1';
   const DB_VERSION = 1;
