@@ -1,0 +1,90 @@
+# Keeps the browser copy of Kip's Parlor (assets/play/kips-parlor.gbc) in step with the game.
+#
+# Works exactly like sync-kernel-drop.yml. The game's source lives in
+# kettleforgestudios/kettle-classics. Its CI publishes every approved build (main branch)
+# as the public "kips-parlor-latest" release. Once an hour (or when you press "Run workflow"
+# on the Actions tab) this downloads that ROM, checks it, and commits it here only if it changed.
+# Then it asks GitHub Pages to republish the site.
+name: Sync Kip's Parlor
+
+on:
+  schedule:
+    - cron: "47 * * * *" # every hour, at 47 minutes past (Kernel Drop syncs at :17)
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the new ROM
+  pages: write # ask Pages to rebuild
+
+concurrency:
+  group: sync-kips-parlor
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the newest Kip's Parlor ROM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO=kettleforgestudios/kettle-classics
+          # Use the exact release asset so the displayed number matches the ROM.
+          asset=$(gh release view kips-parlor-latest -R "$REPO" --json assets --jq '.assets[].name | select(test("^kips-parlor-build-[0-9]+[.]gbc$"))')
+          [[ "$asset" =~ ^kips-parlor-build-([0-9]+)[.]gbc$ ]]
+          echo "KIPS_PARLOR_BUILD=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+          gh release download kips-parlor-latest -R "$REPO" --pattern "$asset" --output new.gbc --clobber
+          gh release view kips-parlor-latest -R "$REPO" --json body --jq .body
+
+      - name: Check it's a real, logo-free Pocket Color ROM
+        run: |
+          python3 - new.gbc <<'PY'
+          import sys
+          d = open(sys.argv[1], "rb").read()
+          assert len(d) >= 32768, "too small to be a ROM"
+          assert d[0x134:0x13F] == b"KIPS PARLOR", "wrong title"
+          assert all(b == 0 for b in d[0x104:0x134]), "logo area must stay empty"
+          print("ROM OK,", len(d), "bytes")
+          PY
+
+      - name: Commit if it changed, then republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mv new.gbc assets/play/kips-parlor.gbc
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          # Version rule (same as Kernel Drop): build N reads "0.N", so build 30 is "0.30".
+          build = int(os.environ["KIPS_PARLOR_BUILD"])
+          version = f"{build // 100}.{build % 100:02d}"
+          # The badge is shown on the home page and on the Kernelcade page.
+          for name in ("index.html", "kernelcade/index.html"):
+              page = Path(name)
+              updated, count = re.subn(
+                  # Matches the badge as it reads on the page, e.g. "Alpha 0.30" (only the number changes).
+                  r'(<span id="kips-parlor-version" class="state dev">Alpha )[0-9]+[.][0-9]{2}(</span>)',
+                  lambda match: match[1] + version + match[2],
+                  page.read_text(encoding="utf-8"),
+              )
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one Kip's Parlor build badge in {name}")
+              page.write_text(updated, encoding="utf-8")
+          PY
+          if git diff --quiet -- assets/play/kips-parlor.gbc index.html kernelcade/index.html; then
+            echo "Kip's Parlor is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/play/kips-parlor.gbc index.html kernelcade/index.html
+          git commit -m "Update Kip's Parlor from kettle-classics"
+          git push
+          # Pushes made by this workflow don't start a Pages build on their own, so ask for one.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Couldn't request a Pages build; it will update on the next push."
