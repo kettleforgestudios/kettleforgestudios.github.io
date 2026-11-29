@@ -23,8 +23,12 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tx .hdr{color:var(--text);opacity:.85}.tx .static{color:var(--dim);font-style:italic}
 .tx .cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--gold);animation:blink 1.1s steps(1) infinite}
 .tx .big{display:inline-block;font-size:2.2em;font-weight:700;letter-spacing:.08em;line-height:1.2;margin:.15em 0}
+.tx button.big{font:inherit;font-size:2.2em;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-shadow:inherit;-webkit-tap-highlight-color:transparent}
+.tx button.big:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.tx button.big.popped{animation:popit .25s ease-out}
+@keyframes popit{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.tx .cur{animation:none}}
+@media (prefers-reduced-motion:reduce){.tx .cur,.tx button.big.popped{animation:none}}
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
 <link rel="stylesheet" href="/assets/site.css">
@@ -71,7 +75,7 @@ pop.
   pop.  pop. pop.
  pop pop pop pop
 popopopopopopop
-<span class="big">POP.</span>
+<button type="button" class="big" id="bigpop" title="Tap to hear it" aria-label="POP. Tap to play a pop sound">POP.</button>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
@@ -82,5 +86,40 @@ popopopopopopop
   <p>&copy; 2026 Kettle Forge Studios</p>
 </footer>
 </main>
+<script>
+// Tap the big POP to hear a popcorn pop. The sound is made in the browser
+// (Web Audio), so there's no audio file. Nothing plays until someone taps.
+(function () {
+  var btn = document.getElementById("bigpop");
+  if (!btn) return;
+  var ctx = null;
+  function pop() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === "suspended") ctx.resume();
+    var t = ctx.currentTime;
+    // Short burst of noise, filtered: the crack of the pop.
+    var len = Math.floor(ctx.sampleRate * 0.08);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    var noise = ctx.createBufferSource(); noise.buffer = buf;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 0.8;
+    var ng = ctx.createGain(); ng.gain.setValueAtTime(0.9, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    noise.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+    // Quick falling tone underneath: the body of the pop.
+    var osc = ctx.createOscillator(); osc.type = "sine";
+    osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(90, t + 0.09);
+    var og = ctx.createGain(); og.gain.setValueAtTime(0.6, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(og); og.connect(ctx.destination);
+    noise.start(t); osc.start(t); osc.stop(t + 0.12);
+  }
+  btn.addEventListener("click", function () {
+    try { pop(); } catch (e) {}
+    btn.classList.remove("popped"); void btn.offsetWidth; btn.classList.add("popped");
+  });
+})();
+</script>
 </body>
 </html>
