@@ -23,7 +23,7 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tx .hdr{color:var(--text);opacity:.85}.tx .static{color:var(--dim);font-style:italic}
 .tx .cur{display:inline-block;width:.6em;height:1.05em;vertical-align:-.15em;background:var(--gold);animation:blink 1.1s steps(1) infinite}
 .tx .big{display:inline-block;font-size:2.2em;font-weight:700;letter-spacing:.08em;line-height:1.2;margin:.15em 0}
-.tx button.big{font:inherit;font-size:2.2em;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-shadow:inherit;-webkit-tap-highlight-color:transparent}
+.tx button.big{font:inherit;font-size:2.2em;color:inherit;background:none;border:0;padding:0;cursor:text;text-shadow:inherit;-webkit-tap-highlight-color:transparent}
 .tx button.big:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
 .tx button.big.popped{animation:popit .25s ease-out}
 @keyframes popit{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -33,7 +33,6 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tune button{font:inherit;font-weight:700;letter-spacing:.12em;color:var(--bg);background:var(--gold);border:0;border-radius:999px;padding:10px 20px;margin-top:10px;cursor:pointer;min-height:44px}
 .tune button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .js .tune{display:block}.js .tx.wait{display:none}
-.tap-hint{color:var(--dim);font-size:13px;margin:10px 0 0;opacity:0;transition:opacity .6s}.tap-hint.on{opacity:1}
 .tx .garble{color:var(--dim);text-shadow:none}
 .tx.flick{animation:flick .09s steps(2) infinite}.tx.drop{opacity:.12;transition:none}
 @keyframes flick{50%{opacity:.55}}
@@ -112,13 +111,12 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 
 pop.
           p_p.
-    pop.      <button type="button" class="big mid" data-pitch="1.15" aria-label="POP. Tap to play a pop sound">POP.</button>
+    pop.      <button type="button" class="big mid" data-pitch="1.15" aria-label="POP.">POP.</button>
   pop.  pop. pop.
- <button type="button" class="big mid" data-pitch="0.9" aria-label="POP. Tap to play a pop sound">POP.</button> pop p-p pop
+ <button type="button" class="big mid" data-pitch="0.9" aria-label="POP.">POP.</button> pop p-p pop
 popopopop_popop
-<button type="button" class="big" data-pitch="0.7" aria-label="POP. Tap to play a pop sound">POP.</button>
+<button type="button" class="big" data-pitch="0.7" aria-label="POP.">POP.</button>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
-<p class="tap-hint">Tap a POP.</p>
   </div>
 </article>
 
@@ -205,7 +203,7 @@ plug in. fl_sh.
   var quick = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   Array.prototype.forEach.call(document.querySelectorAll("article.kf-card"), function (post) {
     var tx = post.querySelector(".tx"), tune = post.querySelector(".tune"),
-        btn = post.querySelector(".tunebtn"), hint = post.querySelector(".tap-hint");
+        btn = post.querySelector(".tunebtn");
     if (!tx || !tune || !btn) return;
     tx.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button.big") : null;
@@ -254,7 +252,6 @@ plug in. fl_sh.
         var wait = 0;
         while (i < steps.length) { wait = steps[i++](); if (wait && !quick) break; }
         if (i < steps.length) setTimeout(next, wait);
-        else if (hint) hint.classList.add("on");
       })();
     }, { once: true });
   });
