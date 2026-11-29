@@ -50,6 +50,10 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .timeline .kf-card .card-head{border-radius:16px 16px 0 0}.timeline .kf-card .card-body{border-radius:0 0 16px 16px}
 .post-date time{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.04em}
 .esc{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.06em;text-decoration:none}.esc:hover,.esc:focus-visible{text-decoration:underline}
+.sec-label{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--gold);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px;opacity:.85}
+.latest{margin:0 0 34px}
+.latest .kf-card{border-color:rgba(255,201,51,.55);box-shadow:0 0 22px rgba(255,201,51,.12)}
+.timeline{margin-top:4px}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}.tx .cur,.tx button.big.popped,.tx.flick{animation:none}}
 </style>
@@ -62,13 +66,15 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 <header class="rx">
   <p class="rx-line">&gt;&gt; receiving<span class="dots" aria-hidden="true"></span></p>
   <h1>Signal log</h1>
-  <p class="rx-sub">intercepted transmissions &middot; newest first</p>
+  <p class="rx-sub">intercepted transmissions</p>
 </header>
 
 <!--
   HOW TO ADD A SIGNAL
   The page is a mysterious signal log that is also the studio's timeline:
-  no branding at the top, newest signal on top, one node per signal.
+  no branding at the top. The newest signal is shown big as LATEST SIGNAL
+  (the script copies it there by itself), then the full log runs oldest
+  first from Signal 001, one node per signal.
   Style rule (owner's choice): every deployment update is a short radio
   transmission, all in the same frame:
     >> INCOMING TRANSMISSION
@@ -82,33 +88,17 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
   the frame lines or names that would be hard to guess (like ESP32-S3).
   Optional: data-glitch / data-drop on the <pre> add live static breakups
   while it types (see SIGNAL 002).
-  Copy the newest <article> block, paste it at the top inside
-  <div class="timeline">, and change: the id (signal-NNN), the card title
+  Copy the newest <article> block, paste it at the BOTTOM of
+  <div class="timeline"> (oldest first), and change: the id (signal-NNN), the card title
   (Signal NNN), the card date (MM.DD.YYYY, same as the stamp), the
   "SIGNAL NNN DETECTED" line, the stamp and the body lines. The id makes a
   direct link, like kettleforgestudios.com/devlog#signal-002.
   Keep signals to what is already out: no prices, no plans that aren't built.
 -->
 
+<section class="latest" id="latest" hidden><p class="sec-label">&gt;&gt; latest signal</p></section>
+<p class="sec-label">&gt;&gt; full log &middot; from the beginning</p>
 <div class="timeline">
-<article class="kf-card" id="signal-002">
-  <div class="card-head">
-    <h2>Signal 002</h2>
-    <span class="post-date"><a href="#signal-002"><time datetime="2026-11-29">11.29.2026</time></a></span>
-  </div>
-  <div class="card-body">
-<div class="tune"><span>&gt;&gt; SIGNAL 002 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
-<pre class="tx wait" aria-label="Signal 002" data-glitch="16,39,61" data-drop="39"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
-&gt;&gt; SIGNAL 002
-&gt;&gt; 11.29.2026 &middot; 3:24 AM CST</span>
-
-new device dete#ted: ESP32-S3.
-any .bin acc--ted.
-plug in. fl_sh.
-<span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
-  </div>
-</article>
-
 <article class="kf-card" id="signal-001">
   <div class="card-head">
     <h2>Signal 001</h2>
@@ -129,6 +119,24 @@ popopopop_popop
 <button type="button" class="big" data-pitch="0.7" aria-label="POP. Tap to play a pop sound">POP.</button>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
 <p class="tap-hint">Tap a POP.</p>
+  </div>
+</article>
+
+<article class="kf-card" id="signal-002">
+  <div class="card-head">
+    <h2>Signal 002</h2>
+    <span class="post-date"><a href="#signal-002"><time datetime="2026-11-29">11.29.2026</time></a></span>
+  </div>
+  <div class="card-body">
+<div class="tune"><span>&gt;&gt; SIGNAL 002 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Signal 002" data-glitch="16,39,61" data-drop="39"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL 002
+&gt;&gt; 11.29.2026 &middot; 3:24 AM CST</span>
+
+new device dete#ted: ESP32-S3.
+any .bin acc--ted.
+plug in. fl_sh.
+<span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
 </div>
@@ -184,6 +192,15 @@ popopopop_popop
   function popBtn(b) {
     pop(parseFloat(b.getAttribute("data-pitch")) || 1);
     b.classList.remove("popped"); void b.offsetWidth; b.classList.add("popped");
+  }
+  // Feature the newest signal (the last one in the timeline) at the top.
+  var latest = document.getElementById("latest"),
+      posts = document.querySelectorAll(".timeline article.kf-card");
+  if (latest && posts.length) {
+    var copy = posts[posts.length - 1].cloneNode(true);
+    copy.removeAttribute("id");
+    var tl = copy.querySelector(".post-date a"); if (tl) tl.setAttribute("href", "#" + posts[posts.length - 1].id);
+    latest.appendChild(copy); latest.hidden = false;
   }
   var quick = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   Array.prototype.forEach.call(document.querySelectorAll("article.kf-card"), function (post) {
