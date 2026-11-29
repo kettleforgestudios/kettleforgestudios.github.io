@@ -56,24 +56,46 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 <!--
   HOW TO ADD A POST
   Style rule (owner's choice): every deployment update is a short radio
-  transmission. Keep the frame (INCOMING TRANSMISSION, SIGNAL: KFS-NN with the
-  next number, date and 12-hour time, END TRANSMISSION) and only a few short
-  lowercase lines between, with a cursor at the end.
-  Copy one <article> block below, paste it right under this comment (newest
-  goes on top), and change its id, date, title (Transmission 002, 003...) and
-  lines. The id is the date (add -2, -3 for a second post the same day) and
-  makes a direct link, like kettleforgestudios.com/devlog#2026-11-29.
+  transmission, all in the same frame:
+    >> INCOMING TRANSMISSION
+    >> SIGNAL: KFS-NN            (next number: KFS-03, KFS-04...)
+    >> MM.DD.YYYY · H:MM AM CST  (Central time of the deploy it marks, 12-hour)
+    (blank line, then a few short lowercase lines)
+    >> END TRANSMISSION
+  Copy the newest <article> block, paste it right under this comment (newest
+  on top), and change: the article id (kfs-NN), the card title
+  (Transmission NNN), the card date and the "SIGNAL DETECTED" line, the stamp
+  and the body lines. The card date is the date in the stamp. The id makes a
+  direct link, like kettleforgestudios.com/devlog#kfs-02.
   Keep posts to what is already out: no prices, no plans that aren't built.
 -->
 
-<article class="kf-card" id="2026-11-29">
+<article class="kf-card" id="kfs-02">
   <div class="card-head">
-    <h2>Transmission 001</h2>
-    <span class="post-date"><a href="#2026-11-29"><time datetime="2026-11-29">Nov 29, 2026</time></a></span>
+    <h2>Transmission 002</h2>
+    <span class="post-date"><a href="#kfs-02"><time datetime="2026-11-29">Nov 29, 2026</time></a></span>
   </div>
   <div class="card-body">
-<div class="tune" id="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-01</span><br><button type="button" id="tunebtn">&#9654; TUNE IN</button></div>
-<pre class="tx wait" id="tx" aria-label="Transmission 001"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+<div class="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-02</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Transmission 002"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL: KFS-02
+&gt;&gt; 11.29.2026 &middot; 3:24 AM CST</span>
+
+new device detected.
+any .bin accepted.
+plug in. flash.
+<span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
+  </div>
+</article>
+
+<article class="kf-card" id="kfs-01">
+  <div class="card-head">
+    <h2>Transmission 001</h2>
+    <span class="post-date"><a href="#kfs-01"><time datetime="2026-11-22">Nov 22, 2026</time></a></span>
+  </div>
+  <div class="card-body">
+<div class="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-01</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Transmission 001"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
 &gt;&gt; SIGNAL: KFS-01
 &gt;&gt; 11.22.2026 &middot; 1:41 AM CST</span>
 
@@ -85,7 +107,7 @@ pop.
 popopopopopopop
 <button type="button" class="big" data-pitch="0.7" aria-label="POP. Tap to play a pop sound">POP.</button>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
-<p class="tap-hint" id="taphint">Tap a POP.</p>
+<p class="tap-hint">Tap a POP.</p>
   </div>
 </article>
 
@@ -98,11 +120,9 @@ popopopopopopop
 <script>
 // Transmission player. Sounds are made in the browser (Web Audio), so there
 // are no audio files. Nothing plays until the visitor taps TUNE IN.
-// Without scripts, the transmission just shows as text.
+// Without scripts, every transmission just shows as text.
 (function () {
-  var tx = document.getElementById("tx"), tune = document.getElementById("tune"),
-      btn = document.getElementById("tunebtn"), hint = document.getElementById("taphint");
-  if (!tx || !tune || !btn) return;
+  if (!document.querySelector(".tx")) return;
   document.documentElement.classList.add("js");
   var AC = window.AudioContext || window.webkitAudioContext, ctx = null;
   function audio() { if (!AC) return null; if (!ctx) ctx = new AC(); if (ctx.state === "suspended") ctx.resume(); return ctx; }
@@ -138,43 +158,47 @@ popopopopopopop
     pop(parseFloat(b.getAttribute("data-pitch")) || 1);
     b.classList.remove("popped"); void b.offsetWidth; b.classList.add("popped");
   }
-  tx.addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest("button.big") : null;
-    if (b) { try { popBtn(b); } catch (err) {} }
-  });
-  // Type the transmission out, node by node, keeping its markup.
-  var source = Array.prototype.slice.call(tx.childNodes);
   var quick = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var steps = [];
-  function plan(nodes, parent) {
-    nodes.forEach(function (node) {
-      if (node.nodeType === 3) {
-        var tn = document.createTextNode("");
-        steps.push(function () { parent.appendChild(tn); return 0; });
-        node.nodeValue.split("").forEach(function (ch) {
-          steps.push(function () { tn.nodeValue += ch; return ch === "\n" ? 140 : ch === " " ? 12 : 28; });
-        });
-      } else if (node.nodeType === 1) {
-        var el = node.cloneNode(false);
-        steps.push(function () { parent.appendChild(el); return 0; });
-        plan(Array.prototype.slice.call(node.childNodes), el);
-        if (el.matches && el.matches("button.big")) steps.push(function () { try { popBtn(el); } catch (err) {} return 220; });
-      }
+  Array.prototype.forEach.call(document.querySelectorAll("article.kf-card"), function (post) {
+    var tx = post.querySelector(".tx"), tune = post.querySelector(".tune"),
+        btn = post.querySelector(".tunebtn"), hint = post.querySelector(".tap-hint");
+    if (!tx || !tune || !btn) return;
+    tx.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button.big") : null;
+      if (b) { try { popBtn(b); } catch (err) {} }
     });
-  }
-  btn.addEventListener("click", function () {
-    try { staticBurst(); } catch (err) {}
-    tune.style.display = "none";
-    tx.innerHTML = ""; tx.classList.remove("wait");
-    steps = []; plan(source, tx);
-    var i = 0;
-    (function next() {
-      var wait = 0;
-      while (i < steps.length) { wait = steps[i++](); if (wait && !quick) break; }
-      if (i < steps.length) setTimeout(next, wait);
-      else if (hint) hint.classList.add("on");
-    })();
-  }, { once: true });
+    // Type the transmission out, node by node, keeping its markup.
+    var source = Array.prototype.slice.call(tx.childNodes);
+    function plan(nodes, parent, steps) {
+      nodes.forEach(function (node) {
+        if (node.nodeType === 3) {
+          var tn = document.createTextNode("");
+          steps.push(function () { parent.appendChild(tn); return 0; });
+          node.nodeValue.split("").forEach(function (ch) {
+            steps.push(function () { tn.nodeValue += ch; return ch === "\n" ? 140 : ch === " " ? 12 : 28; });
+          });
+        } else if (node.nodeType === 1) {
+          var el = node.cloneNode(false);
+          steps.push(function () { parent.appendChild(el); return 0; });
+          plan(Array.prototype.slice.call(node.childNodes), el, steps);
+          if (el.matches && el.matches("button.big")) steps.push(function () { try { popBtn(el); } catch (err) {} return 220; });
+        }
+      });
+      return steps;
+    }
+    btn.addEventListener("click", function () {
+      try { staticBurst(); } catch (err) {}
+      tune.style.display = "none";
+      tx.innerHTML = ""; tx.classList.remove("wait");
+      var steps = plan(source, tx, []), i = 0;
+      (function next() {
+        var wait = 0;
+        while (i < steps.length) { wait = steps[i++](); if (wait && !quick) break; }
+        if (i < steps.length) setTimeout(next, wait);
+        else if (hint) hint.classList.add("on");
+      })();
+    }, { once: true });
+  });
 })();
 </script>
 </body>
