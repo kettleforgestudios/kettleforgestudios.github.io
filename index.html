@@ -99,6 +99,8 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
   .card-body { padding: 18px 24px 24px; background: #170A0C; }
   .center { text-align: center; }
   .app-icon { width: 88px; height: 88px; border-radius: 20px; display: block; margin: 0 auto 12px; }
+  /* Thin gold ring so Kernelcade's dark red icon stands out on the red card */
+  .kc-ring { box-shadow:0 0 0 2px rgba(255,201,51,.75),0 8px 18px rgba(0,0,0,.55); }
   .card-head .blurb { color: #E9CFCB; margin-top: 4px; }
   .card-head h2 { margin: 6px 0 6px; }
   .items { margin-top: 0; padding-top: 18px; border-top: 0; }
@@ -143,7 +145,7 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
 
   <section class="card">
     <div class="card-head center">
-      <img class="app-icon" src="kernelcade-icon.png" alt="Kernelcade app icon" width="88" height="88">
+      <img class="app-icon kc-ring" src="kernelcade-icon.png" alt="Kernelcade app icon" width="88" height="88">
       <h2>Kernelcade</h2>
       <span class="pill">Closed testing</span>
       <p class="blurb">A 2.5D retro game player for Android. Kernelcade pops classic 2D game

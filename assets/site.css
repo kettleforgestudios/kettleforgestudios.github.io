@@ -52,3 +52,5 @@
 .status-line { margin:12px 0 0; }
 .status-line .state { margin:0 6px 0 0; }
 .status-line .updated { color:var(--dim); font-size:13px; white-space:nowrap; }
+/* Thin gold ring around Kernelcade's dark red icon so it stands out on the red pages */
+.kc-ring { box-shadow:0 0 0 2px rgba(255,201,51,.75),0 8px 18px rgba(0,0,0,.55); }
