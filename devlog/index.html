@@ -34,8 +34,11 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tune button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .js .tune{display:block}.js .tx.wait{display:none}
 .tap-hint{color:var(--dim);font-size:13px;margin:10px 0 0;opacity:0;transition:opacity .6s}.tap-hint.on{opacity:1}
+.tx .garble{color:var(--dim);text-shadow:none}
+.tx.flick{animation:flick .09s steps(2) infinite}.tx.drop{opacity:.12;transition:none}
+@keyframes flick{50%{opacity:.55}}
 @keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.tx .cur,.tx button.big.popped{animation:none}}
+@media (prefers-reduced-motion:reduce){.tx .cur,.tx button.big.popped,.tx.flick{animation:none}}
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
 <link rel="stylesheet" href="/assets/site.css">
@@ -77,7 +80,7 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
   </div>
   <div class="card-body">
 <div class="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-02</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
-<pre class="tx wait" aria-label="Transmission 002"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+<pre class="tx wait" aria-label="Transmission 002" data-glitch="16,39,61" data-drop="39"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
 &gt;&gt; SIGNAL: KFS-02
 &gt;&gt; 11.29.2026 &middot; 3:24 AM CST</span>
 
@@ -154,6 +157,13 @@ popopopopopopop
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     n.connect(bp); bp.connect(g); g.connect(c.destination); n.start(t);
   }
+  function crackle(secs) {
+    var c = audio(); if (!c) return; var t = c.currentTime;
+    var n = noiseBuf(c, secs, function () { return Math.random() < 0.9 ? 0.35 : 1.6; });
+    var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900 + Math.random() * 1500; bp.Q.value = 0.7;
+    var g = c.createGain(); g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + secs);
+    n.connect(bp); bp.connect(g); g.connect(c.destination); n.start(t);
+  }
   function popBtn(b) {
     pop(parseFloat(b.getAttribute("data-pitch")) || 1);
     b.classList.remove("popped"); void b.offsetWidth; b.classList.add("popped");
@@ -169,12 +179,27 @@ popopopopopopop
     });
     // Type the transmission out, node by node, keeping its markup.
     var source = Array.prototype.slice.call(tx.childNodes);
+    // Optional static: data-glitch lists character spots in the body where the
+    // signal breaks up; data-drop is the spot where it cuts out for a moment.
+    var glitchAt = (tx.getAttribute("data-glitch") || "").split(",").filter(Boolean).map(Number);
+    var dropAt = parseInt(tx.getAttribute("data-drop"), 10);
+    var junk = "#%&@*/\\|=+<>~^";
+    function garble(n) { var o = ""; for (var k = 0; k < n; k++) o += junk.charAt(Math.floor(Math.random() * junk.length)); return o; }
+    function glitch(steps, drop) {
+      var g = document.createElement("span"); g.className = "garble";
+      steps.push(function () { tx.appendChild(g); tx.classList.add("flick"); try { crackle(drop ? 0.35 : 0.25); } catch (e) {} return 0; });
+      for (var r = 0; r < 3; r++) steps.push(function () { g.textContent = garble(3 + Math.floor(Math.random() * 4)); return 80; });
+      if (drop) steps.push(function () { tx.classList.add("drop"); return 450; });
+      steps.push(function () { if (g.parentNode) g.parentNode.removeChild(g); tx.classList.remove("flick", "drop"); return 120; });
+    }
     function plan(nodes, parent, steps) {
       nodes.forEach(function (node) {
         if (node.nodeType === 3) {
           var tn = document.createTextNode("");
+          var top = parent === tx;
           steps.push(function () { parent.appendChild(tn); return 0; });
-          node.nodeValue.split("").forEach(function (ch) {
+          node.nodeValue.split("").forEach(function (ch, idx) {
+            if (top && glitchAt.indexOf(idx) >= 0) glitch(steps, idx === dropAt);
             steps.push(function () { tn.nodeValue += ch; return ch === "\n" ? 140 : ch === " " ? 12 : 28; });
           });
         } else if (node.nodeType === 1) {
