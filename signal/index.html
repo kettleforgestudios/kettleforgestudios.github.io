@@ -34,7 +34,7 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tune button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .js .tune{display:block}.js .tx.wait{display:none}
 .tx .garble{color:var(--dim);text-shadow:none}
-.tx.flick{animation:flick .09s steps(2) infinite}.tx.drop{opacity:.12;transition:none}
+.tx{transition:opacity .15s ease}.tx.flick{opacity:.72}.tx.drop{opacity:.25;transition:opacity .2s ease}
 @keyframes flick{50%{opacity:.55}}
 .rx{padding:28px 0 8px;margin:0 0 26px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
 .rx-line{color:var(--gold);font-size:14px;letter-spacing:.06em;margin:0 0 6px;text-shadow:0 0 6px rgba(255,201,51,.35)}
@@ -67,8 +67,8 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 /* CRT layers: scanlines, edge vignette, faint flicker. Never block taps. */
 .crt{position:fixed;inset:0;z-index:50;pointer-events:none}
 .crt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.22) 3px,rgba(0,0,0,0) 4px)}
-.crt::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%);box-shadow:inset 0 0 90px rgba(255,201,51,.05);animation:crtflick 7s infinite steps(1)}
-@keyframes crtflick{0%,100%{opacity:1}31%{opacity:.86}32%{opacity:1}67%{opacity:.92}67.6%{opacity:1}}
+.crt::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%);box-shadow:inset 0 0 90px rgba(255,201,51,.05);animation:crtflick 9s infinite ease-in-out}
+@keyframes crtflick{0%,100%{opacity:1}30%{opacity:.9}36%{opacity:1}}
 /* Status bar */
 .sbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 14px;
   padding:7px 14px;background:rgba(10,4,5,.92);border-bottom:1px solid rgba(255,201,51,.35);box-shadow:0 0 16px rgba(255,201,51,.08);
@@ -120,6 +120,25 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 .term .sbar .esc-top{padding:4px 6px 4px 0;font-size:inherit;letter-spacing:inherit;text-transform:none;color:var(--gold)}
 .term .sbar .esc-top::after{content:none}
 @media (max-width:360px){.sbar .hide-xs{display:none}}
+/* Tap to decode: corrupted letters (marked .cx) show the real letter for a moment */
+.tx .cx{cursor:text;-webkit-tap-highlight-color:transparent}
+.tx .cx.fixed{color:var(--text);text-shadow:0 0 8px rgba(255,247,236,.5)}
+/* Hidden command line */
+.cli{margin:30px 0 0;font:15px/1.6 var(--mono);color:var(--gold)}
+.cli-out{white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:var(--glow);margin:0 0 6px}
+.cli-out .you{color:var(--dim);text-shadow:none}
+.cli-row{position:relative;display:flex;align-items:center;gap:8px;min-height:44px}
+.cli-row .pr{text-shadow:var(--glow)}
+.cli input{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:8px 0;font:16px/1.4 var(--mono);color:var(--gold);caret-color:var(--gold);text-shadow:var(--glow);border-radius:0}
+.cli .blk{position:absolute;left:1.6em;top:50%;width:.6em;height:1.1em;margin-top:-.55em;background:var(--gold);box-shadow:0 0 6px rgba(255,201,51,.6);animation:blink 1.1s steps(1) infinite;pointer-events:none}
+.cli input:focus~.blk,.cli input:not(:placeholder-shown)~.blk{display:none}
+/* Signal loss: a soft fade to dark with faint static. Slow, dim, never a bright flash. */
+.loss{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;transition:opacity .35s ease;background-color:rgba(4,2,2,.86);display:flex;align-items:center;justify-content:center}
+.loss::before{content:"";position:absolute;inset:0;opacity:.08;background-image:var(--noise,none);background-size:160px 160px;animation:grain 1.2s steps(3) infinite}
+.loss span{position:relative;font:13px/1 var(--mono);letter-spacing:.3em;color:rgba(255,201,51,.55)}
+.loss.on{opacity:1}
+@keyframes grain{0%{background-position:0 0}33%{background-position:-37px 22px}66%{background-position:51px -18px}}
+@media (prefers-reduced-motion:reduce){.loss{display:none}.cli .blk{animation:none}}
 ::selection{background:var(--gold);color:#140708}
 @media (max-width:520px){body.term{font-size:14px}.sbar{font-size:11px;letter-spacing:.08em;padding:6px 10px}.sbar .hide-s{display:none}body.term main{padding:64px 16px 56px}.term .kf-card .card-head,.term .kf-card .card-body{padding-left:14px;padding-right:14px}.term .tx{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.crt::after,.radar::before,.radar::after,.bars i,.sbar .live::before,.term .esc::after{animation:none!important}.radar::after{opacity:.8}}
@@ -128,6 +147,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 <body class="term">
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="crt" aria-hidden="true"></div>
+<div class="loss" id="loss" aria-hidden="true"><span>-- SIGNAL LOST --</span></div>
 <div class="sbar">
   <span class="l"><a href="/" class="esc esc-top">&lt; escape</a><span class="sep" aria-hidden="true">&middot;</span><span class="live" aria-hidden="true">RX ACTIVE</span><span class="sep hide-xs" aria-hidden="true">&middot;</span><span class="hide-xs" aria-hidden="true">CH 01</span><span class="sep hide-s" aria-hidden="true">&middot;</span><span class="hide-s" aria-hidden="true">SIGNAL<span class="bars"><i></i><i></i><i></i><i></i></span></span></span>
   <span class="r" aria-hidden="true"><span id="clock">--:--:-- --</span></span>
@@ -159,6 +179,8 @@ body.term main{position:relative;z-index:2;padding-top:58px}
   damaged, like a weak signal: about one spot per line, a letter or two
   swapped for _ # or --, and keep every line easy to work out. Never damage
   the frame lines or names that would be hard to guess (like ESP32-S3).
+  Wrap each damaged spot so visitors can tap it to see the real letter:
+    dete<span class="cx" data-fix="c">#</span>ted
   Optional: data-glitch / data-drop on the <pre> add live static breakups
   while it types (see SIGNAL 003).
   Copy the newest <article> block, paste it at the BOTTOM of
@@ -183,8 +205,8 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 &gt;&gt; SIGNAL 001
 &gt;&gt; 11.22.2026 &middot; 12:27 AM CST</span>
 
-transmission array on--ine.
-this frequency is n_w open.
+transmission array on<span class="cx" data-fix="l">--</span>ine.
+this frequency is n<span class="cx" data-fix="o">_</span>w open.
 keep listening.
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
@@ -202,11 +224,11 @@ keep listening.
 &gt;&gt; 11.22.2026 &middot; 1:42 AM CST</span>
 
 pop.
-          p_p.
+          p<span class="cx" data-fix="o">_</span>p.
     pop.      <button type="button" class="big mid" data-pitch="1.15" aria-label="POP.">POP.</button>
   pop.  pop. pop.
- <button type="button" class="big mid" data-pitch="0.9" aria-label="POP.">POP.</button> pop p-p pop
-popopopop_popop
+ <button type="button" class="big mid" data-pitch="0.9" aria-label="POP.">POP.</button> pop p<span class="cx" data-fix="o">-</span>p pop
+popopopop<span class="cx" data-fix="o">_</span>popop
 <button type="button" class="big" data-pitch="0.7" aria-label="POP.">POP.</button>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
@@ -223,13 +245,18 @@ popopopop_popop
 &gt;&gt; SIGNAL 003
 &gt;&gt; 11.29.2026 &middot; 3:24 AM CST</span>
 
-new device dete#ted: ESP32-S3.
-any .bin acc--ted.
-plug in. fl_sh.
+new device dete<span class="cx" data-fix="c">#</span>ted: ESP32-S3.
+any .bin acc<span class="cx" data-fix="ep">--</span>ted.
+plug in. fl<span class="cx" data-fix="a">_</span>sh.
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
 </div>
+
+<form class="cli" id="cli" autocomplete="off" hidden>
+  <div class="cli-out" id="cli-out" aria-live="polite"></div>
+  <label class="cli-row"><span class="pr" aria-hidden="true">&gt;</span><input id="cli-in" type="text" placeholder=" " aria-label="Command" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="40"><span class="blk" aria-hidden="true"></span></label>
+</form>
 
 <footer class="kf-footer">
   <p><a href="/" class="esc">&lt; escape</a></p>
@@ -360,7 +387,13 @@ plug in. fl_sh.
     if (!tx || !tune || !btn) return;
     tx.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button.big") : null;
-      if (b) { try { popBtn(b); } catch (err) {} }
+      if (b) { try { popBtn(b); } catch (err) {} return; }
+      var x = e.target.closest ? e.target.closest(".cx") : null;
+      if (x && x.getAttribute("data-fix") && !x.classList.contains("fixed")) {
+        var bad = x.textContent; x.textContent = x.getAttribute("data-fix"); x.classList.add("fixed");
+        try { crackle(0.12); } catch (err) {}
+        setTimeout(function () { x.textContent = bad; x.classList.remove("fixed"); }, 1100);
+      }
     });
     // Type the transmission out, node by node, keeping its markup.
     var source = Array.prototype.slice.call(tx.childNodes);
@@ -377,18 +410,20 @@ plug in. fl_sh.
       if (drop) steps.push(function () { tx.classList.add("drop"); return 450; });
       steps.push(function () { if (g.parentNode) g.parentNode.removeChild(g); tx.classList.remove("flick", "drop"); return 120; });
     }
+    var pos = 0;
     function plan(nodes, parent, steps) {
       nodes.forEach(function (node) {
         if (node.nodeType === 3) {
           var tn = document.createTextNode("");
-          var top = parent === tx;
+          var top = parent === tx || (parent.classList && parent.classList.contains("cx") && parent._top);
           steps.push(function () { parent.appendChild(tn); return 0; });
           node.nodeValue.split("").forEach(function (ch, idx) {
-            if (top && glitchAt.indexOf(idx) >= 0) glitch(steps, idx === dropAt);
+            var at = top ? pos++ : -1;
+            if (top && glitchAt.indexOf(at) >= 0) glitch(steps, at === dropAt);
             steps.push(function () { tn.nodeValue += ch; if (ch !== " " && ch !== "\n") kick(0.22); return ch === "\n" ? 140 : ch === " " ? 12 : 28; });
           });
         } else if (node.nodeType === 1) {
-          var el = node.cloneNode(false);
+          var el = node.cloneNode(false); el._top = parent === tx;
           steps.push(function () { parent.appendChild(el); return 0; });
           plan(Array.prototype.slice.call(node.childNodes), el, steps);
           if (el.matches && el.matches("button.big")) steps.push(function () { try { popBtn(el); } catch (err) {} return 220; });
@@ -409,6 +444,62 @@ plug in. fl_sh.
       })();
     }, { once: true });
   });
+
+  // Hidden command line. Replies come back in the same weak-signal voice.
+  var form = document.getElementById("cli"), inp = document.getElementById("cli-in"), out = document.getElementById("cli-out");
+  if (form && inp && out) {
+    form.hidden = false;
+    var count = document.querySelectorAll(".timeline article.kf-card").length;
+    function clock12() { var d = new Date(), h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "AM" : "PM"); }
+    var replies = {
+      help: function () { return "kn_wn commands: help · ping · time · log · clear\nother words may be he#rd."; },
+      ping: function () { return "p_ng... echo received. " + (30 + Math.floor(Math.random() * 40)) + "ms."; },
+      time: function () { return "local ti#e: " + clock12() + "."; },
+      log: function () { return count + " signals on f_le. last: SIGNAL " + ("00" + count).slice(-3) + "."; },
+      hello: function () { return "...h_llo? is someone th#re?"; },
+      hi: function () { return "...h_llo? is someone th#re?"; },
+      whoami: function () { return "unkn_wn listener. keep list#ning."; },
+      pop: function () { try { pop(0.8); } catch (e) {} return "P_P."; },
+      kettle: function () { return "kettle detect#d.\nthe forge is h_t."; },
+      escape: function () { setTimeout(function () { location.href = "/"; }, 900); return "closing chan_el..."; },
+      exit: function () { return replies.escape(); }
+    };
+    function say(cmd, text) {
+      var you = document.createElement("div"); you.className = "you"; you.textContent = "> " + cmd;
+      var r = document.createElement("div"); out.appendChild(you); out.appendChild(r);
+      while (out.childNodes.length > 12) out.removeChild(out.firstChild);
+      try { crackle(0.15); } catch (e) {}
+      if (quick) { r.textContent = text; return; }
+      var i = 0; (function t() { r.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(t, 22); })();
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var cmd = inp.value.trim().toLowerCase().replace(/\s+/g, " "); inp.value = "";
+      if (!cmd) return;
+      if (cmd === "clear") { out.textContent = ""; return; }
+      var f = Object.prototype.hasOwnProperty.call(replies, cmd) ? replies[cmd] : null;
+      say(cmd, f ? f() : (Math.random() < 0.5 ? "unkn_wn command." : "no sign#l on that frequency."));
+    });
+  }
+  // Signal loss: every so often the page fades out to faint static and back.
+  // Soft and dim on purpose (no bright flashes, no strobing), well apart, and
+  // off when the visitor's device asks for reduced motion.
+  var loss = document.getElementById("loss");
+  if (loss && !quick) {
+    try {
+      var nc = document.createElement("canvas"); nc.width = nc.height = 80; var nx = nc.getContext && nc.getContext("2d");
+      if (nx) { var im = nx.createImageData(80, 80); for (var q = 0; q < im.data.length; q += 4) { var v = Math.random() * 160; im.data[q] = v; im.data[q + 1] = v * 0.8; im.data[q + 2] = v * 0.5; im.data[q + 3] = 255; } nx.putImageData(im, 0, 0); loss.style.setProperty("--noise", "url(" + nc.toDataURL() + ")"); }
+    } catch (e) {}
+    function cut() {
+      if (!document.hidden && document.activeElement !== inp) {
+        var hold = 500 + Math.random() * 700;
+        loss.classList.add("on");
+        setTimeout(function () { loss.classList.remove("on"); }, 350 + hold);
+      }
+      setTimeout(cut, 30000 + Math.random() * 30000);
+    }
+    setTimeout(cut, 15000 + Math.random() * 10000);
+  }
 })();
 </script>
 </body>
