@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <!-- EthaGauge app icon (build 1.14): gauge dial on navy, gold arc, red zone, angled needle. Same shapes as the app's launcher icon. -->
+  <rect width="108" height="108" rx="24" fill="#1F3A4D"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M35.62,74.38 A26,26 0 1 1 72.38,74.38" stroke="#F2C14E" stroke-width="5.5"/>
+    <path d="M79.98,56.91 A26,26 0 0 1 72.38,74.38" stroke="#E05A47" stroke-width="5.5"/>
+    <path d="M41.98,68.02 L39.5,70.5 M37,56 L33.5,56 M41.98,43.98 L39.5,41.5 M54,39 L54,35.5 M66.02,43.98 L68.5,41.5 M71,56 L74.5,56 M66.02,68.02 L68.5,70.5" stroke="#F4F1E8" stroke-width="2.4"/>
+  </g>
+  <path d="M75.17,47.01 L52.75,53.05 L49.4,57.95 L55.25,58.95 Z" fill="#F4F1E8"/>
+  <path d="M49,56 A5,5 0 1 1 59,56 A5,5 0 1 1 49,56 Z" fill="#F2C14E"/>
+  <path d="M52.4,56 A1.6,1.6 0 1 1 55.6,56 A1.6,1.6 0 1 1 52.4,56 Z" fill="#1F3A4D"/>
+</svg>
