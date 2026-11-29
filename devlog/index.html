@@ -27,6 +27,13 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
 .tx button.big:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
 .tx button.big.popped{animation:popit .25s ease-out}
 @keyframes popit{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.tx button.big.mid{font-size:1.5em}
+.tune{display:none;margin:0;padding:16px 18px;background:#0d0607;border:1px solid var(--line);border-radius:12px;
+  font:15px/1.7 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--text)}
+.tune button{font:inherit;font-weight:700;letter-spacing:.12em;color:var(--bg);background:var(--gold);border:0;border-radius:999px;padding:10px 20px;margin-top:10px;cursor:pointer;min-height:44px}
+.tune button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.js .tune{display:block}.js .tx.wait{display:none}
+.tap-hint{color:var(--dim);font-size:13px;margin:10px 0 0;opacity:0;transition:opacity .6s}.tap-hint.on{opacity:1}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tx .cur,.tx button.big.popped{animation:none}}
 </style>
@@ -65,18 +72,20 @@ p{margin:0 0 15px}ul{padding-left:22px;margin:0 0 15px}li{margin-bottom:8px}
     <span class="post-date"><a href="#2026-11-29"><time datetime="2026-11-29">Nov 29, 2026</time></a></span>
   </div>
   <div class="card-body">
-<pre class="tx" aria-label="Transmission 001"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+<div class="tune" id="tune"><span>&gt;&gt; SIGNAL DETECTED: KFS-01</span><br><button type="button" id="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" id="tx" aria-label="Transmission 001"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
 &gt;&gt; SIGNAL: KFS-01
 &gt;&gt; 11.22.2026 &middot; 1:41 AM CST</span>
 
 pop.
           pop.
-    pop.      pop.
+    pop.      <button type="button" class="big mid" data-pitch="1.15" aria-label="POP. Tap to play a pop sound">POP.</button>
   pop.  pop. pop.
- pop pop pop pop
+ <button type="button" class="big mid" data-pitch="0.9" aria-label="POP. Tap to play a pop sound">POP.</button> pop pop pop
 popopopopopopop
-<button type="button" class="big" id="bigpop" title="Tap to hear it" aria-label="POP. Tap to play a pop sound">POP.</button>
+<button type="button" class="big" data-pitch="0.7" aria-label="POP. Tap to play a pop sound">POP.</button>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
+<p class="tap-hint" id="taphint">Tap a POP.</p>
   </div>
 </article>
 
@@ -87,38 +96,85 @@ popopopopopopop
 </footer>
 </main>
 <script>
-// Tap the big POP to hear a popcorn pop. The sound is made in the browser
-// (Web Audio), so there's no audio file. Nothing plays until someone taps.
+// Transmission player. Sounds are made in the browser (Web Audio), so there
+// are no audio files. Nothing plays until the visitor taps TUNE IN.
+// Without scripts, the transmission just shows as text.
 (function () {
-  var btn = document.getElementById("bigpop");
-  if (!btn) return;
-  var ctx = null;
-  function pop() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!ctx) ctx = new AC();
-    if (ctx.state === "suspended") ctx.resume();
-    var t = ctx.currentTime;
-    // Short burst of noise, filtered: the crack of the pop.
-    var len = Math.floor(ctx.sampleRate * 0.08);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-    var noise = ctx.createBufferSource(); noise.buffer = buf;
-    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 0.8;
-    var ng = ctx.createGain(); ng.gain.setValueAtTime(0.9, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    noise.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
-    // Quick falling tone underneath: the body of the pop.
-    var osc = ctx.createOscillator(); osc.type = "sine";
-    osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(90, t + 0.09);
-    var og = ctx.createGain(); og.gain.setValueAtTime(0.6, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-    osc.connect(og); og.connect(ctx.destination);
-    noise.start(t); osc.start(t); osc.stop(t + 0.12);
+  var tx = document.getElementById("tx"), tune = document.getElementById("tune"),
+      btn = document.getElementById("tunebtn"), hint = document.getElementById("taphint");
+  if (!tx || !tune || !btn) return;
+  document.documentElement.classList.add("js");
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null;
+  function audio() { if (!AC) return null; if (!ctx) ctx = new AC(); if (ctx.state === "suspended") ctx.resume(); return ctx; }
+  function noiseBuf(c, secs, shape) {
+    var len = Math.floor(c.sampleRate * secs), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * shape(i / len);
+    var src = c.createBufferSource(); src.buffer = b; return src;
+  }
+  function pop(pitch) {
+    var c = audio(); if (!c) return; var t = c.currentTime, p = pitch || 1;
+    var n = noiseBuf(c, 0.08, function (x) { return Math.pow(1 - x, 3); });
+    var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800 * p; bp.Q.value = 0.8;
+    var ng = c.createGain(); ng.gain.setValueAtTime(0.9, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    n.connect(bp); bp.connect(ng); ng.connect(c.destination);
+    var o = c.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(420 * p, t); o.frequency.exponentialRampToValueAtTime(90 * p, t + 0.09);
+    var og = c.createGain(); og.gain.setValueAtTime(0.6, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(og); og.connect(c.destination);
+    n.start(t); o.start(t); o.stop(t + 0.12);
+  }
+  function staticBurst() {
+    var c = audio(); if (!c) return; var t = c.currentTime, dur = 0.9;
+    var n = noiseBuf(c, dur, function () { return Math.random() < 0.97 ? 1 : 3; });
+    var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.6;
+    bp.frequency.setValueAtTime(600, t); bp.frequency.linearRampToValueAtTime(2600, t + dur);
+    var g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.28, t + 0.08);
+    for (var k = 0.15; k < dur - 0.1; k += 0.07) g.gain.setValueAtTime(0.12 + Math.random() * 0.2, t + k);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    n.connect(bp); bp.connect(g); g.connect(c.destination); n.start(t);
+  }
+  function popBtn(b) {
+    pop(parseFloat(b.getAttribute("data-pitch")) || 1);
+    b.classList.remove("popped"); void b.offsetWidth; b.classList.add("popped");
+  }
+  tx.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button.big") : null;
+    if (b) { try { popBtn(b); } catch (err) {} }
+  });
+  // Type the transmission out, node by node, keeping its markup.
+  var source = Array.prototype.slice.call(tx.childNodes);
+  var quick = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var steps = [];
+  function plan(nodes, parent) {
+    nodes.forEach(function (node) {
+      if (node.nodeType === 3) {
+        var tn = document.createTextNode("");
+        steps.push(function () { parent.appendChild(tn); return 0; });
+        node.nodeValue.split("").forEach(function (ch) {
+          steps.push(function () { tn.nodeValue += ch; return ch === "\n" ? 140 : ch === " " ? 12 : 28; });
+        });
+      } else if (node.nodeType === 1) {
+        var el = node.cloneNode(false);
+        steps.push(function () { parent.appendChild(el); return 0; });
+        plan(Array.prototype.slice.call(node.childNodes), el);
+        if (el.matches && el.matches("button.big")) steps.push(function () { try { popBtn(el); } catch (err) {} return 220; });
+      }
+    });
   }
   btn.addEventListener("click", function () {
-    try { pop(); } catch (e) {}
-    btn.classList.remove("popped"); void btn.offsetWidth; btn.classList.add("popped");
-  });
+    try { staticBurst(); } catch (err) {}
+    tune.style.display = "none";
+    tx.innerHTML = ""; tx.classList.remove("wait");
+    steps = []; plan(source, tx);
+    var i = 0;
+    (function next() {
+      var wait = 0;
+      while (i < steps.length) { wait = steps[i++](); if (wait && !quick) break; }
+      if (i < steps.length) setTimeout(next, wait);
+      else if (hint) hint.classList.add("on");
+    })();
+  }, { once: true });
 })();
 </script>
 </body>
