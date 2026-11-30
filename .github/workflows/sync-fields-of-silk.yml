@@ -1,0 +1,69 @@
+# Keeps the browser copy of Fields of Silk (assets/play/fields-of-silk.nes) in step with the game.
+#
+# Works like sync-kernel-drop.yml. The game's source lives in kettleforgestudios/kettle-classics.
+# Its CI publishes "fields-of-silk-dev" (dev pushes) and "fields-of-silk-latest" (main). The
+# website takes the dev build (push rule, Nov 30 2026). kettle-classics starts this right after a
+# dev build passes; the hourly run is a backstop. It commits the ROM only if it changed.
+name: Sync Fields of Silk
+
+on:
+  schedule:
+    - cron: "37 * * * *" # every hour, at 37 minutes past
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the new ROM
+  pages: write # ask Pages to rebuild
+
+concurrency:
+  group: sync-fields-of-silk
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the newest Fields of Silk ROM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO=kettleforgestudios/kettle-classics
+          TAG=fields-of-silk-dev
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || TAG=fields-of-silk-latest
+          echo "Using $TAG"
+          asset=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name | select(test("^fields-of-silk-build-[0-9]+[.]nes$"))')
+          [[ "$asset" =~ ^fields-of-silk-build-[0-9]+[.]nes$ ]]
+          gh release download "$TAG" -R "$REPO" --pattern "$asset" --output new.nes --clobber
+          gh release view "$TAG" -R "$REPO" --json body --jq .body
+
+      - name: Check it's a real 8-Bit ROM
+        run: |
+          python3 - new.nes <<'PY'
+          import sys
+          d = open(sys.argv[1], "rb").read()
+          assert d[:4] == b"NES\x1a", "not an 8-Bit ROM (header missing)"
+          assert len(d) >= 16 + 16384, "too small to be a ROM"
+          print("ROM OK,", len(d), "bytes")
+          PY
+
+      - name: Commit if it changed, then republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mv new.nes assets/play/fields-of-silk.nes
+          if git diff --quiet -- assets/play/fields-of-silk.nes; then
+            echo "Fields of Silk is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/play/fields-of-silk.nes
+          git commit -m "Update Fields of Silk from kettle-classics"
+          git push
+          # Pushes made by this workflow don't start a Pages build on their own, so ask for one.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Couldn't request a Pages build; it will update on the next push."

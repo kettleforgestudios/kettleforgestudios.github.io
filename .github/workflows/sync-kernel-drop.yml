@@ -1,7 +1,8 @@
 # Keeps the browser copy of Kernel Drop (assets/play/kernel-drop.gb) in step with the game.
 #
 # The game's source lives in kettleforgestudios/kettle-classics. Its CI publishes every build
-# as the public "kernel-drop-latest" release. Once an hour (or when you press "Run workflow"
+# as "kernel-drop-dev" (dev pushes) and "kernel-drop-latest" (main).
+# The website takes the dev build (push rule, Nov 30 2026). Once an hour (or when you press "Run workflow"
 # on the Actions tab) this downloads that ROM, checks it, and commits it here only if it changed.
 # Then it asks GitHub Pages to republish the site.
 name: Sync Kernel Drop
@@ -32,12 +33,17 @@ jobs:
         run: |
           set -euo pipefail
           REPO=kettleforgestudios/kettle-classics
+          # Push rule (Nov 30 2026): the website carries dev builds. Take "kernel-drop-dev"
+          # (every pushed dev build); fall back to "kernel-drop-latest" (main) if there's none.
+          TAG=kernel-drop-dev
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || TAG=kernel-drop-latest
+          echo "Using $TAG"
           # Use the exact release asset so the displayed number matches the ROM.
-          asset=$(gh release view kernel-drop-latest -R "$REPO" --json assets --jq '.assets[].name | select(test("^kernel-drop-build-[0-9]+[.]gb$"))')
+          asset=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name | select(test("^kernel-drop-build-[0-9]+[.]gb$"))')
           [[ "$asset" =~ ^kernel-drop-build-([0-9]+)[.]gb$ ]]
           echo "KERNEL_DROP_BUILD=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
-          gh release download kernel-drop-latest -R "$REPO" --pattern "$asset" --output new.gb --clobber
-          gh release view kernel-drop-latest -R "$REPO" --json body --jq .body
+          gh release download "$TAG" -R "$REPO" --pattern "$asset" --output new.gb --clobber
+          gh release view "$TAG" -R "$REPO" --json body --jq .body
 
       - name: Check it's a real, logo-free Pocket ROM
         run: |

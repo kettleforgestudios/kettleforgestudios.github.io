@@ -1,8 +1,9 @@
 # Keeps the browser copy of Kip's Parlor (assets/play/kips-parlor.gbc) in step with the game.
 #
 # Works exactly like sync-kernel-drop.yml. The game's source lives in
-# kettleforgestudios/kettle-classics. Its CI publishes every approved build (main branch)
-# as the public "kips-parlor-latest" release. Once an hour (or when you press "Run workflow"
+# kettleforgestudios/kettle-classics. Its CI publishes its builds
+# as "kips-parlor-dev" (dev pushes) and "kips-parlor-latest" (main).
+# The website takes the dev build (push rule, Nov 30 2026). Once an hour (or when you press "Run workflow"
 # on the Actions tab) this downloads that ROM, checks it, and commits it here only if it changed.
 # Then it asks GitHub Pages to republish the site.
 name: Sync Kip's Parlor
@@ -33,12 +34,17 @@ jobs:
         run: |
           set -euo pipefail
           REPO=kettleforgestudios/kettle-classics
+          # Push rule (Nov 30 2026): the website carries dev builds. Take "kips-parlor-dev"
+          # (every pushed dev build); fall back to "kips-parlor-latest" (main) if there's none.
+          TAG=kips-parlor-dev
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || TAG=kips-parlor-latest
+          echo "Using $TAG"
           # Use the exact release asset so the displayed number matches the ROM.
-          asset=$(gh release view kips-parlor-latest -R "$REPO" --json assets --jq '.assets[].name | select(test("^kips-parlor-build-[0-9]+[.]gbc$"))')
+          asset=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name | select(test("^kips-parlor-build-[0-9]+[.]gbc$"))')
           [[ "$asset" =~ ^kips-parlor-build-([0-9]+)[.]gbc$ ]]
           echo "KIPS_PARLOR_BUILD=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
-          gh release download kips-parlor-latest -R "$REPO" --pattern "$asset" --output new.gbc --clobber
-          gh release view kips-parlor-latest -R "$REPO" --json body --jq .body
+          gh release download "$TAG" -R "$REPO" --pattern "$asset" --output new.gbc --clobber
+          gh release view "$TAG" -R "$REPO" --json body --jq .body
 
       - name: Check it's a real, logo-free Pocket Color ROM
         run: |
