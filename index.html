@@ -178,6 +178,33 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
   .game-name .state { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .game-hook { margin-top: 4px; font-size: 14px; color: #E9CFCB; line-height: 1.4; }
   .game-sys { margin-top: 4px; font-size: 12px; color: var(--dim); }
+  .rom-line { margin: 4px 0 0; font-size: 13px; color: var(--dim); text-align: center; }
+  .rom-line a { color: var(--dim); }
+  .rom-line a:hover { color: var(--gold); }
+  /* Kernelcade product card */
+  .kc-card {
+    display: flex; align-items: center; gap: 18px; padding: 18px 20px;
+    background: linear-gradient(135deg, rgba(220,20,30,.30), rgba(36,17,19,.95) 70%);
+    border-color: rgba(220,20,30,.45);
+  }
+  .kc-icon { width: 76px; height: 76px; border-radius: 22%; flex: none; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+  .kc-text { flex: 1; min-width: 0; }
+  .kc-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 0; line-height: 1; }
+  .kc-name img { height: 30px; width: auto; display: block; }
+  .kc-name .pill { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 12px; line-height: 1.5; letter-spacing: 0; }
+  .kc-line { margin-top: 8px; font-size: 15px; color: #E9CFCB; }
+  .kc-btn {
+    flex: none; display: inline-flex; align-items: center; min-height: 42px;
+    font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap;
+    color: var(--bg); background: var(--gold); padding: 0 18px; border-radius: 12px;
+  }
+  .kc-btn:hover { filter: brightness(1.08); }
+  .kc-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  @media (max-width: 560px) {
+    .kc-card { flex-direction: column; text-align: center; gap: 12px; padding: 20px 18px; }
+    .kc-name { justify-content: center; }
+    .kc-btn { justify-content: center; width: 100%; }
+  }
   @media (prefers-reduced-motion: reduce) { .game-card { transition: none; } .game-card:hover { transform: none; } }
   @media (max-width: 560px) {
     .classics-game { grid-template-columns: 1fr; gap: 1px; }
@@ -198,10 +225,10 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
 
   <!-- Games gallery: real screenshots captured from each game; each card opens it ready to play.
        To add a game, copy an <li>, add its screenshot to /assets/gallery/. -->
-  <section class="games" aria-labelledby="games-title">
+  <section class="games" id="kettle-classics" aria-labelledby="games-title">
     <div class="games-head">
       <h2 id="games-title">Play now</h2>
-      <span class="games-sub">Free, right in your browser</span>
+      <span class="games-sub">Kettle Classics, free in your browser</span>
       <div class="games-nav">
         <button type="button" id="gamesPrev" aria-label="Previous games" aria-controls="gameGallery">&#8249;</button>
         <button type="button" id="gamesNext" aria-label="More games" aria-controls="gameGallery">&#8250;</button>
@@ -216,7 +243,7 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
             <span class="play-badge" aria-hidden="true">&#9654; Play</span>
           </div>
           <div class="game-info">
-            <div class="game-name">Kernel Drop <span class="state now">Beta</span></div>
+            <div class="game-name">Kernel Drop <span id="kernel-drop-version" class="state now">Beta 0.33</span></div>
             <p class="game-hook">A falling-drop arcade game with story and endless modes.</p>
             <p class="game-sys">Pocket &middot; free in your browser</p>
           </div>
@@ -229,7 +256,7 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
             <span class="play-badge" aria-hidden="true">&#9654; Play</span>
           </div>
           <div class="game-info">
-            <div class="game-name">Kip's Parlor <span class="state dev">Alpha</span></div>
+            <div class="game-name">Kip's Parlor <span id="kips-parlor-version" class="state dev">Alpha 0.30</span></div>
             <p class="game-hook">Checkers, Reversi, Dots and Boxes and Four in a Row against Kip.</p>
             <p class="game-sys">Pocket Color &middot; free in your browser</p>
           </div>
@@ -242,7 +269,7 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
             <span class="play-badge" aria-hidden="true">&#9654; Play</span>
           </div>
           <div class="game-info">
-            <div class="game-name">Fields of Silk <span class="state dev">Alpha</span></div>
+            <div class="game-name">Fields of Silk <span class="state dev">Alpha 0.02</span></div>
             <p class="game-hook">Draw lines across the field and claim it, one patch at a time.</p>
             <p class="game-sys">8-Bit &middot; free in your browser</p>
           </div>
@@ -255,7 +282,7 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
             <span class="play-badge" aria-hidden="true">&#9654; Play</span>
           </div>
           <div class="game-info">
-            <div class="game-name">Planting Puzzle <span class="state dev">Alpha</span></div>
+            <div class="game-name">Planting Puzzle <span class="state dev">Alpha 0.01</span></div>
             <p class="game-hook">Pick up the seed and puzzle out where it grows.</p>
             <p class="game-sys">Pocket Color &middot; free in your browser</p>
           </div>
@@ -263,65 +290,21 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
       </li>
     </ul>
     </div>
+    <p class="rom-line">Download the ROMs:
+      <a href="/assets/play/kernel-drop.gb" download>Kernel Drop</a> &middot;
+      <a href="/assets/play/kips-parlor.gbc" download>Kip's Parlor</a> &middot;
+      <a href="/assets/play/fields-of-silk.nes" download>Fields of Silk</a> &middot;
+      <a href="/assets/play/planting-puzzle.gbc" download>Planting Puzzle</a></p>
   </section>
 
-  <section class="card">
-    <div class="card-head center">
-      <img class="app-icon kc-ring" src="kernelcade-icon.png" alt="Kernelcade app icon" width="88" height="88">
-      <h2>Kernelcade</h2>
-      <span class="pill">Closed testing</span>
-      <p class="blurb">A 2.5D retro game player for Android. Kernelcade pops classic 2D game
-        worlds apart into layers of depth, with tilt and parallax you can feel.
-        Bring your own game files to play, and enjoy our original games that come
-        built in. Coming to Google Play. <a href="/kernelcade/">More about Kernelcade</a></p>
+  <!-- Kernelcade product card: Strata icon + lowercase wordmark (art from the kernelcade repo). -->
+  <section class="card kc-card">
+    <img class="kc-icon" src="assets/brand/kernelcade-icon.svg" alt="Kernelcade app icon" width="76" height="76">
+    <div class="kc-text">
+      <h2 class="kc-name"><img src="assets/brand/kernelcade-wordmark-dark.svg" alt="Kernelcade" width="216" height="32"> <span class="pill">Closed testing</span></h2>
+      <p class="kc-line">Retro games, popped into 2.5D. Coming to Google Play for Android.</p>
     </div>
-    <div class="card-body classics">
-      <details id="kettle-classics" open>
-        <summary>Kettle Classics</summary>
-        <ul class="classics-list">
-          <li class="classics-game">
-            <div>
-              <div class="classics-heading"><span class="classics-title">Kernel Drop</span> <span id="kernel-drop-version" class="state now">Beta 0.33</span></div>
-              <div class="classics-meta">Pocket</div>
-            </div>
-            <div class="classics-actions">
-              <a class="classics-play" href="/play" aria-label="Play Kernel Drop in browser">Play in browser</a>
-              <a class="classics-download" href="/assets/play/kernel-drop.gb" download aria-label="Download Kernel Drop ROM">Download ROM</a>
-            </div>
-          </li>
-          <li class="classics-game">
-            <div>
-              <div class="classics-heading"><span class="classics-title">Planting Puzzle</span> <span class="state dev">Alpha 0.01</span></div>
-              <div class="classics-meta">Pocket Color</div>
-            </div>
-            <div class="classics-actions">
-              <a class="classics-play" href="/play?game=planting-puzzle" aria-label="Play Planting Puzzle in browser">Play in browser</a>
-              <a class="classics-download" href="/assets/play/planting-puzzle.gbc" download aria-label="Download Planting Puzzle ROM">Download ROM</a>
-            </div>
-          </li>
-          <li class="classics-game">
-            <div>
-              <div class="classics-heading"><span class="classics-title">Kip's Parlor</span> <span id="kips-parlor-version" class="state dev">Alpha 0.30</span></div>
-              <div class="classics-meta">Pocket Color</div>
-            </div>
-            <div class="classics-actions">
-              <a class="classics-play" href="/play?game=kips-parlor" aria-label="Play Kip's Parlor in browser">Play in browser</a>
-              <a class="classics-download" href="/assets/play/kips-parlor.gbc" download aria-label="Download Kip's Parlor ROM">Download ROM</a>
-            </div>
-          </li>
-          <li class="classics-game">
-            <div>
-              <div class="classics-heading"><span class="classics-title">Fields of Silk</span> <span class="state dev">Alpha 0.02</span></div>
-              <div class="classics-meta">8-Bit</div>
-            </div>
-            <div class="classics-actions">
-              <a class="classics-play" href="/play-nes" aria-label="Play Fields of Silk in browser">Play in browser</a>
-              <a class="classics-download" href="/assets/play/fields-of-silk.nes" download aria-label="Download Fields of Silk ROM">Download ROM</a>
-            </div>
-          </li>
-        </ul>
-      </details>
-    </div>
+    <a class="kc-btn" href="/kernelcade/">See Kernelcade</a>
   </section>
 
   <div class="grid">
