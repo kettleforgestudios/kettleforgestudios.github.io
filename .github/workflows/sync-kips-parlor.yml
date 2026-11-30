@@ -91,6 +91,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/play/kips-parlor.gbc index.html kernelcade/index.html
           git commit -m "Update Kip's Parlor from kettle-classics"
-          git push
+          # The other syncs can push at the same moment (a dev push starts them all),
+          # so catch up with their commits first and try again if one sneaks in.
+          pushed=no
+          for try in 1 2 3 4; do
+            if git pull --rebase -q origin main && git push; then pushed=yes; break; fi
+            sleep $((try * 5))
+          done
+          [ "$pushed" = yes ]
           # Pushes made by this workflow don't start a Pages build on their own, so ask for one.
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Couldn't request a Pages build; it will update on the next push."
