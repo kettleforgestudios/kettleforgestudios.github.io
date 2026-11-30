@@ -48,6 +48,8 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     overscroll-behavior: none;
+    /* No double-tap-to-zoom anywhere on the player (iOS Safari ignores user-scalable=no). */
+    touch-action: manipulation;
   }
 
   .app {
@@ -1403,6 +1405,46 @@
   }
   bindPillButton(btnSelectEl, (n) => { touchSelectCount = n; });
   bindPillButton(btnStartEl, (n) => { touchStartCount = n; });
+
+  // iPhone / iPad Safari zoom guard.
+  // Since iOS 10, Safari ignores "user-scalable=no" in the viewport tag, so two thumbs on
+  // the controls (D-pad + A/B) can read as a pinch and quick taps can read as a double-tap,
+  // zooming the page in. The controls also block touch scrolling, so it couldn't be pinched
+  // back out. This stops Safari's zoom gestures on the controls, blocks pinch-zoom from
+  // starting at normal size, and snaps the page back to normal size if it ever gets zoomed.
+  // Android and desktop browsers don't send these Safari-only gesture events, so they're unaffected.
+  (function guardIosZoom() {
+    const vv = window.visualViewport;
+    const isZoomed = () => !!vv && vv.scale > 1.01;
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const viewportBase = viewportMeta ? viewportMeta.getAttribute('content') : '';
+    let snapping = false;
+    function snapBackToNormalSize() {
+      if (!viewportMeta || snapping || !isZoomed()) return;
+      snapping = true;
+      // Re-applying a viewport tag that pins the scale makes Safari reset the zoom.
+      viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+      setTimeout(() => {
+        viewportMeta.setAttribute('content', viewportBase);
+        snapping = false;
+      }, 350);
+    }
+
+    // Touches on the controls never become browser gestures (zoom, double-tap, scroll).
+    // The buttons themselves run on pointer events, which still fire normally.
+    const stopBrowserGesture = (e) => { if (e.cancelable) e.preventDefault(); };
+    deckEl.addEventListener('touchstart', (e) => {
+      stopBrowserGesture(e);
+      snapBackToNormalSize();
+    }, { passive: false });
+    deckEl.addEventListener('touchmove', stopBrowserGesture, { passive: false });
+
+    // Safari's pinch events: block zooming in, but allow pinching back out if already zoomed.
+    for (const type of ['gesturestart', 'gesturechange']) {
+      document.addEventListener(type, (e) => { if (!isZoomed()) e.preventDefault(); }, { passive: false });
+    }
+    document.addEventListener('gestureend', () => setTimeout(snapBackToNormalSize, 50));
+  })();
 
   // First-tap unlock anywhere on the document for iOS Safari
   window.addEventListener('pointerdown', unlockAudio, { passive: true });
