@@ -975,10 +975,19 @@
     }
   }
 
+  // iPhone/iPad: let game sound play like a video, even with the ring/silent switch on
+  // silent (Safari 16.4+). Muting hands the phone back to normal, so music can keep playing.
+  function setAudioSessionType(type) {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type;
+    } catch {}
+  }
+
   function unlockAudio() {
     if (muted) return;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
+    setAudioSessionType('playback');
 
     if (!audioCtx) {
       try {
@@ -992,7 +1001,9 @@
       nextAudioTime = audioCtx.currentTime + 0.04;
     }
 
-    if (audioCtx.state === 'suspended') {
+    // 'suspended' before the first real tap; iOS uses 'interrupted' after a call, Siri or the app
+    // going to the background. Either way, a tap has to resume it.
+    if (audioCtx.state !== 'running' && audioCtx.state !== 'closed') {
       audioCtx.resume().then(() => {
         if (audioCtx.state === 'running') {
           audioUnlocked = true;
@@ -1024,6 +1035,7 @@
     if (audioGain && audioCtx) {
       audioGain.gain.setTargetAtTime(muted ? 0 : 0.85, audioCtx.currentTime, 0.015);
     }
+    if (muted) setAudioSessionType('auto');
     if (!muted) unlockAudio();
     updateAudioUI();
   }
@@ -1449,6 +1461,19 @@
   // First-tap unlock anywhere on the document for iOS Safari
   window.addEventListener('pointerdown', unlockAudio, { passive: true });
   window.addEventListener('touchstart', unlockAudio, { passive: true });
+  // iOS Safari only lets sound start from the END of a tap (touchend / pointerup / click),
+  // not from touchstart or pointerdown, so the unlock above alone never got sound going there.
+  // Capture phase so the controls (which cancel their own touches) still count as taps.
+  for (const type of ['touchend', 'pointerup', 'click']) {
+    window.addEventListener(type, unlockAudio, { passive: true, capture: true });
+  }
+  // If the page comes back from the background with sound paused, the next tap restarts it.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && audioCtx && audioCtx.state !== 'running') {
+      audioUnlocked = false;
+      updateAudioUI();
+    }
+  });
 
   // Keyboard controls
   const KEY_MAP = {
