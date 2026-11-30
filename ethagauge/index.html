@@ -39,33 +39,13 @@ h1{margin:0;font-size:clamp(34px,7vw,46px);line-height:1.1;font-weight:700;lette
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--brass-soft);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
 .status b{color:var(--ink);font-weight:600}
 
-/* Preview of the app's real Proof calculator screen, using TTB's own example reading */
-.shots{display:flex;justify-content:center;gap:32px;padding:44px 22px 10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.shot{flex:none;scroll-snap-align:center;margin:0;text-align:center}
+/* A real screenshot of the app's Proof calculator, in a simple phone frame */
+.shots{display:flex;justify-content:center;padding:44px 22px 10px}
+.shot{margin:0;text-align:center}
 .shot figcaption{margin-top:14px;font-size:14px;color:var(--muted)}
-.phone{width:clamp(226px,64vw,252px);aspect-ratio:252/530;border-radius:36px;background:#0E0F11;padding:9px;
+.phone{width:clamp(230px,66vw,268px);border-radius:36px;background:#0E0F11;padding:9px;
   box-shadow:0 24px 48px -18px rgba(22,33,43,.45),0 8px 18px -10px rgba(22,33,43,.35)}
-.screen{height:100%;border-radius:28px;overflow:hidden;background:#1C1B1F;color:#E6E1E5;text-align:left;
-  font:12px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
-.sb{height:24px;display:flex;align-items:center;justify-content:space-between;padding:4px 18px 0;font-size:10px;color:#CAC4D0}
-.sb i{display:inline-block;width:15px;height:8px;border:1px solid #CAC4D0;border-radius:2px;position:relative}
-.sb i:after{content:"";position:absolute;top:1px;bottom:1px;left:1px;right:4px;background:#CAC4D0}
-.bar{height:42px;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#E6E1E5}
-.body{padding:8px 12px 12px;display:flex;flex-direction:column;gap:10px}
-.fld{position:relative;border:1px solid #938F99;border-radius:4px;height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px}
-.fld .lb{position:absolute;left:7px;top:-7px;padding:0 3px;background:#1C1B1F;font-size:9px;line-height:12px;color:#CAC4D0}
-.fld.empty{color:#CAC4D0;font-size:10.5px;white-space:nowrap}
-.fld .pm{margin-left:auto;color:#F2C14E;font-size:12px;font-weight:500}
-.chips{display:flex;align-items:center;gap:6px;font-size:12px}
-.chip{border:1px solid #938F99;border-radius:7px;padding:3px 10px;font-size:11px}
-.chip.on{background:#4A4458;border-color:#4A4458}
-.btn{height:32px;flex:none;border-radius:16px;background:#F2C14E;color:#1A1A1A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500}
-.card{background:#36343B;border-radius:12px;padding:12px}
-.card .k{font-size:11px;font-weight:500}
-.card .big{font-size:34px;font-weight:700;line-height:1.15;margin:2px 0 8px}
-.card .h{font-size:11.5px;font-weight:500;margin-bottom:4px}
-.card p{margin:0 0 4px;font-size:10.5px;line-height:1.35}
-.fine{font-size:9.5px;color:#CAC4D0}
+.phone .screen{display:block;width:100%;height:auto;border-radius:28px;background:#141118}
 
 /* Sections */
 section{padding:56px 0 0}
@@ -87,7 +67,6 @@ footer .small{font-size:13px}
 
 @media (max-width:600px){
   .hero{padding-top:40px}
-  .shots{justify-content:flex-start;gap:22px}
   section{padding-top:44px}
 }
 </style>
@@ -112,46 +91,8 @@ footer .small{font-size:13px}
 
   <div class="shots">
     <figure class="shot">
-      <div class="phone" role="img" aria-label="Proof calculator screen with a hydrometer reading of 193 at 75 degrees Fahrenheit">
-        <div class="screen" aria-hidden="true">
-          <div class="sb"><span>9:41</span><i></i></div>
-          <div class="bar">Proof calculator</div>
-          <div class="body">
-            <div class="fld"><span class="lb">Hydrometer reading</span>193</div>
-            <div class="fld empty">Hydrometer correction (optional)<span class="pm">&plusmn;</span></div>
-            <div class="chips">Temperature in <span class="chip on">&deg;F</span><span class="chip">&deg;C</span></div>
-            <div class="fld"><span class="lb">Temperature, &deg;F</span>75</div>
-            <div class="fld empty">Thermometer correction (optional)<span class="pm">&plusmn;</span></div>
-            <div class="btn">Calculate</div>
-          </div>
-        </div>
-      </div>
-      <figcaption>Enter a reading</figcaption>
-    </figure>
-
-    <figure class="shot">
-      <div class="phone" role="img" aria-label="Result: true proof at 60 degrees Fahrenheit is 189.5, with each step of the Table 1 lookup listed">
-        <div class="screen" aria-hidden="true">
-          <div class="sb"><span>9:41</span><i></i></div>
-          <div class="bar">Proof calculator</div>
-          <div class="body">
-            <div class="btn">Calculate</div>
-            <div class="card">
-              <div class="k">True proof at 60 &deg;F</div>
-              <div class="big">189.5</div>
-              <div class="h">How it was worked out</div>
-              <p>Hydrometer reading: 193</p>
-              <p>Temperature: 75 &deg;F</p>
-              <p>Table 1, reading 193 at 75 &deg;F: 189.5</p>
-              <p>No interpolation needed: 189.5</p>
-              <p>Rounded to the nearest tenth: 189.5</p>
-              <p>Table: Table 1 (27 CFR 30.61), from the 1970 IRS Gauging Manual</p>
-            </div>
-            <div class="fine">A calculation aid. Official gauges follow your plant's procedures.</div>
-          </div>
-        </div>
-      </div>
-      <figcaption>See every step</figcaption>
+      <div class="phone"><img class="screen" src="/assets/ethagauge/proof-calculator.jpg" width="720" height="1396" alt="EthaGauge's Proof calculator screen, with fields for the hydrometer reading, temperature and optional correction factors" loading="eager"></div>
+      <figcaption>The Proof calculator</figcaption>
     </figure>
   </div>
 
