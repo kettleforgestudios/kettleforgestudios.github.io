@@ -126,6 +126,62 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
     font-size: 14px; font-weight: 700; white-space: nowrap;
   }
   .classics-download { color: var(--dim); }
+  /* Games gallery: side-scrolling cards right under the title. Swipe on phones,
+     arrows on a PC. Screenshots are real frames captured from each game. */
+  .games { margin: 0 0 26px; }
+  .games-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+  .games-head h2 { margin: 0; font-size: 30px; color: var(--gold); line-height: 1; }
+  .games-head .games-sub { color: var(--dim); font-size: 14px; }
+  .games-nav { margin-left: auto; display: none; gap: 8px; }
+  .games-nav button {
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--gold);
+    font: 700 18px/1 system-ui, sans-serif; display: grid; place-items: center;
+  }
+  .games-nav button:hover:not(:disabled) { border-color: var(--gold); }
+  .games-nav button:disabled { opacity: .35; cursor: default; }
+  .games-nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .games-nav { display: flex; } }
+  .gallery-wrap { position: relative; margin: 0 -22px; }
+  /* Soft fade at the edges so it's clear more cards sit off to the side */
+  .gallery-wrap::before, .gallery-wrap::after {
+    content: ""; position: absolute; top: 0; bottom: 10px; width: 22px; z-index: 1; pointer-events: none;
+  }
+  .gallery-wrap::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+  .gallery-wrap::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+  .gallery {
+    list-style: none; margin: 0; padding: 2px 22px 10px;
+    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 22px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .gallery::-webkit-scrollbar { height: 6px; }
+  .gallery::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  .gallery li { flex: 0 0 min(78%, 290px); scroll-snap-align: start; }
+  .game-card {
+    display: block; height: 100%; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    transition: border-color .15s, transform .15s;
+  }
+  .game-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .game-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .game-shot { position: relative; aspect-ratio: 10 / 9; background: #000; border-bottom: 1px solid rgba(220,20,30,.45); }
+  .game-shot img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  .game-shot .play-badge {
+    position: absolute; right: 10px; bottom: 10px;
+    font-size: 13px; font-weight: 700; color: var(--bg); background: var(--gold);
+    padding: 5px 12px; border-radius: 99px; box-shadow: 0 4px 12px rgba(0,0,0,.5);
+  }
+  .game-info { padding: 10px 14px 13px; }
+  .game-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px;
+    font: 400 24px/1.1 "Bebas Neue", system-ui, sans-serif; letter-spacing: .04em; }
+  .game-name .state { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .game-hook { margin-top: 4px; font-size: 14px; color: #E9CFCB; line-height: 1.4; }
+  .game-sys { margin-top: 4px; font-size: 12px; color: var(--dim); }
+  @media (prefers-reduced-motion: reduce) { .game-card { transition: none; } .game-card:hover { transform: none; } }
   @media (max-width: 560px) {
     .classics-game { grid-template-columns: 1fr; gap: 1px; }
   }
@@ -142,6 +198,75 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
     <hr class="rule">
     <p class="tag" id="tagline">Software, made under pressure.</p>
   </header>
+
+  <!-- Games gallery: real screenshots captured from each game; each card opens it ready to play.
+       To add a game, copy an <li>, add its screenshot to /assets/gallery/. -->
+  <section class="games" aria-labelledby="games-title">
+    <div class="games-head">
+      <h2 id="games-title">Play now</h2>
+      <span class="games-sub">Free, right in your browser</span>
+      <div class="games-nav">
+        <button type="button" id="gamesPrev" aria-label="Previous games" aria-controls="gameGallery">&#8249;</button>
+        <button type="button" id="gamesNext" aria-label="More games" aria-controls="gameGallery">&#8250;</button>
+      </div>
+    </div>
+    <div class="gallery-wrap">
+    <ul class="gallery" id="gameGallery">
+      <li>
+        <a class="game-card" href="/play" aria-label="Play Kernel Drop in your browser">
+          <div class="game-shot">
+            <img src="/assets/gallery/kernel-drop.png" width="480" height="432" loading="eager" decoding="async" alt="Screenshot of Kernel Drop">
+            <span class="play-badge" aria-hidden="true">&#9654; Play</span>
+          </div>
+          <div class="game-info">
+            <div class="game-name">Kernel Drop <span class="state now">Beta</span></div>
+            <p class="game-hook">A falling-drop arcade game with story and endless modes.</p>
+            <p class="game-sys">Pocket &middot; free in your browser</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game-card" href="/play?game=kips-parlor" aria-label="Play Kip's Parlor in your browser">
+          <div class="game-shot">
+            <img src="/assets/gallery/kips-parlor.png" width="480" height="432" loading="lazy" decoding="async" alt="Screenshot of Kip's Parlor">
+            <span class="play-badge" aria-hidden="true">&#9654; Play</span>
+          </div>
+          <div class="game-info">
+            <div class="game-name">Kip's Parlor <span class="state dev">Alpha</span></div>
+            <p class="game-hook">Checkers, Reversi, Dots and Boxes and Four in a Row against Kip.</p>
+            <p class="game-sys">Pocket Color &middot; free in your browser</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game-card" href="/play-nes" aria-label="Play Fields of Silk in your browser">
+          <div class="game-shot">
+            <img src="/assets/gallery/fields-of-silk.png" width="512" height="480" loading="lazy" decoding="async" alt="Screenshot of Fields of Silk">
+            <span class="play-badge" aria-hidden="true">&#9654; Play</span>
+          </div>
+          <div class="game-info">
+            <div class="game-name">Fields of Silk <span class="state dev">Alpha</span></div>
+            <p class="game-hook">Draw lines across the field and claim it, one patch at a time.</p>
+            <p class="game-sys">8-Bit &middot; free in your browser</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game-card" href="/play?game=planting-puzzle" aria-label="Play Planting Puzzle in your browser">
+          <div class="game-shot">
+            <img src="/assets/gallery/planting-puzzle.png" width="480" height="432" loading="lazy" decoding="async" alt="Screenshot of Planting Puzzle">
+            <span class="play-badge" aria-hidden="true">&#9654; Play</span>
+          </div>
+          <div class="game-info">
+            <div class="game-name">Planting Puzzle <span class="state dev">Alpha</span></div>
+            <p class="game-hook">Pick up the seed and puzzle out where it grows.</p>
+            <p class="game-sys">Pocket Color &middot; free in your browser</p>
+          </div>
+        </a>
+      </li>
+    </ul>
+    </div>
+  </section>
 
   <section class="card">
     <div class="card-head center">
@@ -280,6 +405,30 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
     ];
     var el = document.getElementById("tagline");
     if (el) el.textContent = lines[Math.floor(Math.random() * lines.length)];
+  })();
+</script>
+<script>
+  // Games gallery arrows (shown on a PC with a mouse): scroll one card at a
+  // time and dim the arrow at each end. Phones just swipe.
+  (function () {
+    var g = document.getElementById("gameGallery");
+    var prev = document.getElementById("gamesPrev");
+    var next = document.getElementById("gamesNext");
+    if (!g || !prev || !next) return;
+    function step() {
+      var li = g.querySelector("li");
+      return li ? li.getBoundingClientRect().width + 14 : g.clientWidth * 0.8;
+    }
+    function update() {
+      var max = g.scrollWidth - g.clientWidth - 2;
+      prev.disabled = g.scrollLeft <= 2;
+      next.disabled = g.scrollLeft >= max;
+    }
+    prev.addEventListener("click", function () { g.scrollBy({ left: -step(), behavior: "smooth" }); });
+    next.addEventListener("click", function () { g.scrollBy({ left: step(), behavior: "smooth" }); });
+    g.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
   })();
 </script>
 </body>
