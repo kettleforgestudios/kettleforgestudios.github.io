@@ -797,14 +797,17 @@
   if (new URLSearchParams(location.search).get('game') === 'fields-of-silk') {
     location.replace('/play-nes');
   }
-  // 'seed-room' is Planting Puzzle's old link name, still accepted so old links keep working.
+  // Planting Puzzle moved to Pocket 32 (Dec 4 2026), which this player can't run yet.
+  // Old links (?game=planting-puzzle, or its first name ?game=seed-room) go to the home page.
   const gameParam = new URLSearchParams(location.search).get('game');
-  const plantingPuzzle = gameParam === 'planting-puzzle' || gameParam === 'seed-room';
+  if (gameParam === 'planting-puzzle' || gameParam === 'seed-room') {
+    location.replace('/#gameGallery');
+  }
   // Kip's Parlor (/play?game=kips-parlor) is synced by .github/workflows/sync-kips-parlor.yml.
   const kipsParlor = gameParam === 'kips-parlor';
   const BUILTIN_ROM_URL = kipsParlor ? '/assets/play/kips-parlor.gbc'
-    : plantingPuzzle ? '/assets/play/planting-puzzle.gbc' : '/assets/play/kernel-drop.gb';
-  const BUILTIN_ROM_NAME = kipsParlor ? "Kip's Parlor" : plantingPuzzle ? 'Planting Puzzle' : 'Kernel Drop';
+    : '/assets/play/kernel-drop.gb';
+  const BUILTIN_ROM_NAME = kipsParlor ? "Kip's Parlor" : 'Kernel Drop';
   document.getElementById('btnLoadBuiltIn').textContent = 'Play ' + BUILTIN_ROM_NAME;
   const DB_NAME = 'kettlecade_pocket_v1';
   const DB_VERSION = 1;

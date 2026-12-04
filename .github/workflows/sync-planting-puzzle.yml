@@ -1,0 +1,84 @@
+# Keeps the downloadable copy of Planting Puzzle (assets/play/planting-puzzle.gba) in step with the game.
+#
+# Works like sync-kernel-drop.yml. The game's source lives in kettleforgestudios/kettle-classics.
+# Its CI publishes "planting-puzzle-dev" (dev pushes) and "planting-puzzle-latest" (main). The
+# website takes the dev build (push rule, Nov 30 2026). kettle-classics starts this right after a
+# dev build passes; the hourly run is a backstop. It commits the ROM only if it changed.
+name: Sync Planting Puzzle
+
+on:
+  schedule:
+    - cron: "47 * * * *" # every hour, at 47 minutes past
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the new ROM
+  pages: write # ask Pages to rebuild
+
+concurrency:
+  group: sync-planting-puzzle
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the newest Planting Puzzle ROM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO=kettleforgestudios/kettle-classics
+          TAG=planting-puzzle-dev
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || TAG=planting-puzzle-latest
+          if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            # Nothing published yet (the Pocket 32 version is new): keep the copy we have.
+            echo "::notice::No Planting Puzzle release yet; nothing to sync."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "Using $TAG"
+          asset=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name | select(test("^planting-puzzle-build-[0-9]+[.]gba$"))')
+          [[ "$asset" =~ ^planting-puzzle-build-[0-9]+[.]gba$ ]]
+          gh release download "$TAG" -R "$REPO" --pattern "$asset" --output new.gba --clobber
+          gh release view "$TAG" -R "$REPO" --json body --jq .body
+
+      - name: Check it's a real Pocket 32 ROM
+        if: env.SKIP != '1'
+        run: |
+          python3 - new.gba <<'PY'
+          import sys
+          d = open(sys.argv[1], "rb").read()
+          assert len(d) >= 0xC0 and d[0xB2] == 0x96, "not a Pocket 32 ROM (header missing)"
+          assert (-(sum(d[0xA0:0xBD]) + 0x19)) & 0xFF == d[0xBD], "bad header checksum"
+          print("ROM OK,", len(d), "bytes")
+          PY
+
+      - name: Commit if it changed, then republish
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mv new.gba assets/play/planting-puzzle.gba
+          if git diff --quiet -- assets/play/planting-puzzle.gba; then
+            echo "Planting Puzzle is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/play/planting-puzzle.gba
+          git commit -m "Update Planting Puzzle from kettle-classics"
+          # The other syncs can push at the same moment (a dev push starts them all),
+          # so catch up with their commits first and try again if one sneaks in.
+          pushed=no
+          for try in 1 2 3 4; do
+            if git pull --rebase -q origin main && git push; then pushed=yes; break; fi
+            sleep $((try * 5))
+          done
+          [ "$pushed" = yes ]
+          # Pushes made by this workflow don't start a Pages build on their own, so ask for one.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Couldn't request a Pages build; it will update on the next push."
