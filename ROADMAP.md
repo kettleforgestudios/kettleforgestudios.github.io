@@ -22,14 +22,13 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
       half (Husk OS, EthaGauge, QR tool) read as one studio.
 - [x] **Link preview image.** No `og:image` anywhere, so shared links showed no picture. Add a
       share card image and Open Graph / Twitter tags on the main pages. Done for home, Kernelcade,
-      the player and QR. EthaGauge and Husk OS still need their own cards, since the studio card
-      shows games.
+      the player and QR (studio card), plus their own cards for EthaGauge and Husk OS.
 - [x] **Player About text.** "Clean-room ... Powered by SameBoy" reads as contradictory. Reword
       to "a web player by Kettle Forge Studios, built on the open-source emulator SameBoy".
 - [ ] **About and press section.** Who is behind the studio, contact, logos, screenshots and
       one-line descriptions for press and partners.
-- [ ] **Screenshots on product pages.** EthaGauge (calculator screen) and Husk OS (a photo of the
-      board running it).
+- [ ] **Photo of Husk OS running.** A photo of the board running Husk OS on its page. (EthaGauge
+      already shows its calculator screen.)
 - [ ] **Per-game pages.** Screenshot, controls, short description and changelog for each Kettle
       Classic. A short "what is this game" line and an age note would also help parents.
 - [ ] **Signal log teaser.** One line for newcomers so the page reads as an intentional mystery,
@@ -43,8 +42,7 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
       on the home page. Then a tester signup when closed testing actually starts.
 - [ ] **Husk OS source.** "Public source code is planned" makes the GitHub link disappointing to
       makers; publish when ready, or say on the page when to expect it.
-- [ ] **Lesion OS note.** Move the old-name note lower or into an FAQ so newcomers aren't
-      confused.
+- [x] **Lesion OS note.** Moved the old-name note from the downloads card to the page footer.
 - [ ] **EthaGauge platform note.** Say whether an iPhone version is planned.
 
 ## Checked and not a problem
