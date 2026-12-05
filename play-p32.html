@@ -58,6 +58,15 @@
     .face button { width: 58px; height: 58px; }
     .face { gap: 8px; }
   }
+  /* The shoulder row is hidden unless the phone is held upright. */
+  .shoulders { display: none; }
+  @media (orientation: portrait) and (max-width: 700px) {
+    /* Upright phones: L and R move up under the screen (upper left / upper right),
+       so the small L and R in the bottom row are hidden. */
+    .shoulders { display: flex; justify-content: space-between; width: min(100%, 480px); padding: 4px 4px 0; touch-action: none; user-select: none; }
+    .shoulders button { width: 110px; height: 50px; border-radius: 12px 12px 9px 9px; }
+    .meta [data-input="L"], .meta [data-input="R"] { display: none; }
+  }
   @media (pointer: coarse) { .keys-help { display: none; } }
 </style>
 </head>
@@ -68,6 +77,12 @@
 </header>
 <main>
   <canvas id="screen" width="240" height="160" aria-label="Seedbound game screen"></canvas>
+  <!-- Shoulder buttons: only shown on phones held upright (see the CSS above). They sit just
+       under the game screen, L on the left and R on the right, like a real handheld. -->
+  <div class="shoulders" aria-label="Shoulder buttons">
+    <button type="button" data-input="L" aria-label="L, look ahead">L</button>
+    <button type="button" data-input="R" aria-label="R, sprint">R</button>
+  </div>
   <p id="status" role="status">Loading Seedbound…</p>
   <div class="controls" aria-label="On-screen controls">
     <div class="dpad">
