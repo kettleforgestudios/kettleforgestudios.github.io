@@ -233,26 +233,6 @@
     color: var(--gold);
   }
 
-  .audio-hint {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(20, 9, 10, 0.88);
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    padding: 5px 12px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
-    transition: opacity .2s ease;
-  }
-  .audio-hint.hidden {
-    opacity: 0;
-  }
-
   /* Toast notification */
   .toast {
     position: fixed;
@@ -710,7 +690,6 @@
           <canvas id="screen" width="160" height="144"></canvas>
         </div>
         <div class="bezel-label">Kernelcade <span>Pocket</span></div>
-        <div class="audio-hint" id="audioHint">Tap anywhere to unlock audio</div>
       </div>
     </div>
     <p class="key-hint" id="keyHint">
@@ -857,7 +836,6 @@
   const statusDot = document.getElementById('statusDot');
   const romTitleEl = document.getElementById('romTitle');
   const sysBadgeEl = document.getElementById('sysBadge');
-  const audioHintEl = document.getElementById('audioHint');
   const btnAudio = document.getElementById('btnAudio');
   const audioIconEl = document.getElementById('audioIcon');
   const btnPause = document.getElementById('btnPause');
@@ -1006,11 +984,9 @@
     if (muted) {
       audioIconEl.textContent = 'Muted';
       btnAudio.classList.add('active');
-      audioHintEl.classList.add('hidden');
     } else {
       audioIconEl.textContent = audioUnlocked ? 'Sound' : 'Sound';
       btnAudio.classList.remove('active');
-      audioHintEl.classList.toggle('hidden', audioUnlocked);
     }
   }
 

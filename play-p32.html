@@ -42,6 +42,23 @@
     #status { grid-column: 1 / -1; }
   }
   #sound { min-height: 35px; padding: 0 12px; font: inherit; color: inherit; background: #382220; border: 1px solid #784d3a; border-radius: 9px; }
+  /* Phones held upright: the game stays at the top and the buttons sit near the bottom,
+     where thumbs rest. The keyboard tips are hidden on touch screens. */
+  @media (orientation: portrait) and (max-width: 700px) {
+    body { min-height: 100svh; display: flex; flex-direction: column; }
+    main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    .controls { margin-top: auto; padding: 0 4px; }
+    .dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
+    .face button { width: 68px; height: 68px; }
+    .meta { margin-top: 6px; }
+    footer { padding-top: 4px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  }
+  @media (orientation: portrait) and (max-width: 379px) {
+    .dpad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 48px); }
+    .face button { width: 58px; height: 58px; }
+    .face { gap: 8px; }
+  }
+  @media (pointer: coarse) { .keys-help { display: none; } }
 </style>
 </head>
 <body>
@@ -73,9 +90,9 @@
   </div>
 </main>
 <footer>
-  Arrows run · X jumps · Z plants a seed · S sprints · A looks ahead · Enter starts and pauses · Shift is Select
-  <br>Gamepads work too.
-  <br><a href="/assets/play/seedbound.gba" download>Download Pocket 32 ROM</a>
+  <span class="keys-help">Arrows run · X jumps · Z plants a seed · S sprints · A looks ahead · Enter starts and pauses · Shift is Select<br></span>
+  <span class="keys-help">Gamepads work too.<br></span>
+  <a href="/assets/play/seedbound.gba" download>Download Pocket 32 ROM</a>
   · <a href="/assets/play/pocket32-license.txt">Player licenses</a>
 </footer>
 <script src="/assets/play/pocket32.js" defer></script>
