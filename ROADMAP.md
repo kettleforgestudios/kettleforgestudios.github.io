@@ -74,6 +74,33 @@ Legal notes for this work:
 - Don't use trademarked game names in marketing or on this page. Use generic phrasing such as
   "kart racers" or "platformers".
 
+## TractorBeam: two-player over LoRa radio (in development)
+
+TractorBeam lets two players with Kernelcade play a turn-based Kettle Classic over LoRa radio,
+with no Wi-Fi or phone signal, by passing moves through a Meshtastic radio paired to each phone.
+The game side already exists: Kip's Parlor (GBC) sends each move as one 6-byte message that can
+cross a slow radio. The Kernelcade side (the radio bridge) is not built yet.
+
+How to describe it on the site, so it stays honest:
+
+- **Turn-based games only.** LoRa is very slow (around 1 kilobit per second on Meshtastic's
+  default setting) and each move can take a few seconds to arrive. It suits board games like
+  checkers or four in a row. It cannot carry action games or regular link-cable play.
+- **Range depends on where you are.** Say "up to" with conditions, never a flat number. Usually
+  a few kilometers in town; much farther with clear line of sight, height and good antennas.
+  Buildings, hills, trees and the inside of a car cut it down a lot.
+- **Needs extra hardware.** Each player needs their own Meshtastic-compatible LoRa radio.
+  A phone alone can't do it.
+- **Only games made for it.** Kettle Classics with link play (starting with Kip's Parlor), not
+  any game file.
+- Avoid taglines like "miles apart, no towers needed" unless the same sentence says it's
+  turn-based and range varies.
+
+- [ ] **Kernelcade radio bridge.** Pass whole link messages to and from a paired Meshtastic radio.
+- [ ] **Test real range and move delay** in town and in open country before quoting any numbers.
+- [ ] **Kernelcade page and privacy page.** Once it works, describe it there using the rules
+      above, and note that moves may pass through other people's Meshtastic radios on the way.
+
 ## Checked and not a problem
 
 - Player menu looked translucent and didn't close on Escape in the test browser. The code
