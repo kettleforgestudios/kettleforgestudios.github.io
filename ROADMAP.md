@@ -101,6 +101,28 @@ How to describe it on the site, so it stays honest:
 - [ ] **Kernelcade page and privacy page.** Once it works, describe it there using the rules
       above, and note that moves may pass through other people's Meshtastic radios on the way.
 
+Saved for later (owner, December 5, 2026): this "Planned" box was on the Kernelcade page and was
+taken down until TractorBeam is closer. To bring it back, paste it into `kernelcade/index.html`
+just above the "Systems" card.
+
+```html
+<section class="kf-card">
+  <div class="card-head">
+    <div class="title-tags"><h2>TractorBeam: play over radio</h2> <span class="state dev">Planned</span></div>
+    <p class="blurb">Turn-based games, no Wi-Fi or phone signal needed.</p>
+  </div>
+  <div class="card-body">
+    <p>TractorBeam will let two players send moves to each other over LoRa radio, so you can keep a board game going when you're out of Wi-Fi and phone range. It isn't in Kernelcade yet.</p>
+    <ul>
+      <li><strong>Turn-based only.</strong> LoRa radio is slow, and each move can take a few seconds to arrive. Great for checkers or four in a row, not for action games.</li>
+      <li><strong>Range varies a lot.</strong> Often a few kilometers in town, farther with a clear view and good antennas. Buildings, hills and trees cut it down.</li>
+      <li><strong>Extra hardware.</strong> Each player needs a Meshtastic-compatible LoRa radio paired with their phone.</li>
+      <li><strong>Games made for it.</strong> Kettle Classics with link play, starting with Kip's Parlor.</li>
+    </ul>
+  </div>
+</section>
+```
+
 ## Checked and not a problem
 
 - Player menu looked translucent and didn't close on Escape in the test browser. The code
