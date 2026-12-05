@@ -45,6 +45,35 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
 - [x] **Lesion OS note.** Moved the old-name note from the downloads card to the page footer.
 - [ ] **EthaGauge platform note.** Say whether an iPhone version is planned.
 
+## Kernelcade on wearables (ideas, not started)
+
+From a December 5, 2026 brainstorm. Target: Galaxy Watch 6 Classic and other Wear OS watches.
+Nothing here is built yet. Items are in rough order.
+
+- [ ] **Wear OS companion app.** Talks to Kernelcade on the phone over the Wearable Data Layer.
+      First step: quick save and load from the watch (turn the bezel to pick a slot, a buzz
+      confirms), plus haptics: rumble requests, or events read from game memory (for example
+      losing a life) buzz the watch.
+- [ ] **Watch as a steering wheel for kart racers.** Tilt the wrist to steer. Bezel clicks are too
+      steppy to steer with on their own, so the bezel sets steering sensitivity instead.
+      Auto-accelerate by default, with a toggle to turn it off. Tap to brake or drift, flick to
+      use an item. Optionally hold the phone in the other hand for gas, brake and item buttons
+      (works best when the game is on a TV or tablet).
+- [ ] **Custom watch HUD per game.** Each game profile lists several cut-outs (rectangles) of the
+      live game screen, arranged on the round watch face. Each cut-out sends at a low frame rate
+      (2 to 10 fps, set per cut-out) and only when its pixels change. Stats read from game memory
+      can be mixed in. Kettle Classics get profiles first; games without one get a default HUD
+      (save, load, pause). Add a low-refresh battery mode, and an option to show the DS bottom
+      screen on the watch.
+- [ ] **Tiny Pocket games on the watch.** Small Kettle Forge games that run on the watch itself,
+      with gesture input: flick to jump, shake for an item, and a party mode.
+
+Legal notes for this work:
+
+- Never ship other games' art, logos or ROMs, in the app, the HUD profiles or marketing.
+- Don't use trademarked game names in marketing or on this page. Use generic phrasing such as
+  "kart racers" or "platformers".
+
 ## Checked and not a problem
 
 - Player menu looked translucent and didn't close on Escape in the test browser. The code
