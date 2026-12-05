@@ -833,11 +833,11 @@
   if (new URLSearchParams(location.search).get('game') === 'fields-of-silk') {
     location.replace('/play-nes');
   }
-  // Planting Puzzle moved to Pocket 32 (Dec 4 2026), which this player can't run yet.
-  // Old links (?game=planting-puzzle, or its first name ?game=seed-room) go to the home page.
+  // Planting Puzzle became Seedbound on Pocket 32 (Dec 2026), which has its own player.
+  // Old links (?game=planting-puzzle, ?game=seed-room, ?game=seedbound) go there.
   const gameParam = new URLSearchParams(location.search).get('game');
-  if (gameParam === 'planting-puzzle' || gameParam === 'seed-room') {
-    location.replace('/#gameGallery');
+  if (gameParam === 'planting-puzzle' || gameParam === 'seed-room' || gameParam === 'seedbound') {
+    location.replace('/play-p32');
   }
   // Kip's Parlor (/play?game=kips-parlor) is synced by .github/workflows/sync-kips-parlor.yml.
   const kipsParlor = gameParam === 'kips-parlor';

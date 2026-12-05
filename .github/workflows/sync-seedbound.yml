@@ -1,10 +1,10 @@
-# Keeps the downloadable copy of Planting Puzzle (assets/play/planting-puzzle.gba) in step with the game.
+# Keeps the browser copy of Seedbound (assets/play/seedbound.gba) in step with the game.
 #
 # Works like sync-kernel-drop.yml. The game's source lives in kettleforgestudios/kettle-classics.
-# Its CI publishes "planting-puzzle-dev" (dev pushes) and "planting-puzzle-latest" (main). The
+# Its CI publishes "seedbound-dev" (dev pushes) and "seedbound-latest" (main). The
 # website takes the dev build (push rule, Nov 30 2026). kettle-classics starts this right after a
 # dev build passes; the hourly run is a backstop. It commits the ROM only if it changed.
-name: Sync Planting Puzzle
+name: Sync Seedbound
 
 on:
   schedule:
@@ -16,7 +16,7 @@ permissions:
   pages: write # ask Pages to rebuild
 
 concurrency:
-  group: sync-planting-puzzle
+  group: sync-seedbound
   cancel-in-progress: false
 
 jobs:
@@ -26,23 +26,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download the newest Planting Puzzle ROM
+      - name: Download the newest Seedbound ROM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           REPO=kettleforgestudios/kettle-classics
-          TAG=planting-puzzle-dev
-          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || TAG=planting-puzzle-latest
+          TAG=seedbound-dev
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || TAG=seedbound-latest
           if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
             # Nothing published yet (the Pocket 32 version is new): keep the copy we have.
-            echo "::notice::No Planting Puzzle release yet; nothing to sync."
+            echo "::notice::No Seedbound release yet; nothing to sync."
             echo "SKIP=1" >> "$GITHUB_ENV"
             exit 0
           fi
           echo "Using $TAG"
-          asset=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name | select(test("^planting-puzzle-build-[0-9]+[.]gba$"))')
-          [[ "$asset" =~ ^planting-puzzle-build-[0-9]+[.]gba$ ]]
+          asset=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name | select(test("^seedbound-build-[0-9]+[.]gba$"))')
+          [[ "$asset" =~ ^seedbound-build-[0-9]+[.]gba$ ]]
           gh release download "$TAG" -R "$REPO" --pattern "$asset" --output new.gba --clobber
           gh release view "$TAG" -R "$REPO" --json body --jq .body
 
@@ -63,15 +63,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mv new.gba assets/play/planting-puzzle.gba
-          if git diff --quiet -- assets/play/planting-puzzle.gba; then
-            echo "Planting Puzzle is already up to date."
+          mv new.gba assets/play/seedbound.gba
+          if git diff --quiet -- assets/play/seedbound.gba; then
+            echo "Seedbound is already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/play/planting-puzzle.gba
-          git commit -m "Update Planting Puzzle from kettle-classics"
+          git add assets/play/seedbound.gba
+          git commit -m "Update Seedbound from kettle-classics"
           # The other syncs can push at the same moment (a dev push starts them all),
           # so catch up with their commits first and try again if one sneaks in.
           pushed=no
