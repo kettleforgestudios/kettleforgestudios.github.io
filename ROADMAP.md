@@ -25,7 +25,7 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
       the player and QR (studio card), plus their own cards for EthaGauge and Husk OS.
 - [x] **Player About text.** "Clean-room ... Powered by SameBoy" reads as contradictory. Reword
       to "a web player by Kettle Forge Studios, built on the open-source emulator SameBoy".
-- [ ] **About and press section.** Who is behind the studio, contact, logos, screenshots and
+- [x] **About and press section.** Who is behind the studio, contact, logos, screenshots and
       one-line descriptions for press and partners.
 - [ ] **Photo of Husk OS running.** A photo of the board running Husk OS on its page. (EthaGauge
       already shows its calculator screen.)
