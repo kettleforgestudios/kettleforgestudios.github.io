@@ -220,6 +220,29 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
   @media (max-width: 560px) {
     .classics-game { grid-template-columns: 1fr; gap: 1px; }
   }
+  /* Desktop: use the extra room on big monitors. Phones and tablets keep the layout above. */
+  @media (min-width: 1100px) {
+    main { max-width: 1240px; padding-inline: 32px; }
+    .intro { max-width: 600px; font-size: 16px; }
+    .gallery-wrap { margin: 0 -32px; }
+    .gallery { padding-inline: 32px; scroll-padding-inline: 32px; gap: 18px; }
+    /* All four games side by side; more than four scroll with the arrows */
+    .gallery li { flex: 0 0 calc((100% - 3 * 18px) / 4); }
+    .games-nav.all-shown { display: none; }
+    .kc-card { padding: 24px 30px; gap: 24px; }
+    .kc-icon { width: 92px; height: 92px; }
+    .kc-name img { height: 38px; }
+    .kc-line { font-size: 17px; }
+    /* Labs has three items and Kitchen two, so Labs gets the wider column */
+    .grid { gap: 24px; grid-template-columns: 3fr 2fr; }
+    .items { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px 24px; }
+  }
+  @media (min-width: 1700px) {
+    main { max-width: 1480px; }
+  }
+  @media (min-width: 1100px) and (max-width: 1240px) {
+    .gallery li { flex-basis: calc((100% - 2 * 18px) / 3); }
+  }
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
 </head>
@@ -409,11 +432,12 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
     if (!g || !prev || !next) return;
     function step() {
       var li = g.querySelector("li");
-      return li ? li.getBoundingClientRect().width + 14 : g.clientWidth * 0.8;
+      return li ? li.getBoundingClientRect().width + (parseFloat(getComputedStyle(g).columnGap) || 14) : g.clientWidth * 0.8;
     }
     function update() {
       var max = g.scrollWidth - g.clientWidth - 2;
       prev.disabled = g.scrollLeft <= 2;
+      prev.parentNode.classList.toggle("all-shown", max <= 0);
       next.disabled = g.scrollLeft >= max;
     }
     prev.addEventListener("click", function () { g.scrollBy({ left: -step(), behavior: "smooth" }); });
