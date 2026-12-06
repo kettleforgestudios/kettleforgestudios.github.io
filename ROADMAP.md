@@ -45,26 +45,36 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
 - [x] **Lesion OS note.** Moved the old-name note from the downloads card to the page footer.
 - [ ] **EthaGauge platform note.** Say whether an iPhone version is planned.
 
-## Kernelcade on wearables (ideas, not started)
+## Kernelcade on wearables: KernelLink (in testing)
 
 From a December 5, 2026 brainstorm. Target: Galaxy Watch 6 Classic and other Wear OS watches.
-Nothing here is built yet. Items are in rough order.
+The watch app is called **KernelLink**. It works with Kernelcade and Kernelcade Ultra and opens
+to a pie with four slices: HUD, MAP, CHEAT and PAD. Items are in rough order.
 
-- [ ] **Wear OS companion app.** Talks to Kernelcade on the phone over the Wearable Data Layer.
-      First step: quick save and load from the watch (turn the bezel to pick a slot, a buzz
-      confirms), plus haptics: rumble requests, or events read from game memory (for example
-      losing a life) buzz the watch.
+- [x] **KernelLink, first version (in testing since Dec 5, 2026).** Talks to Kernelcade on the
+      phone over the Wearable Data Layer (Bluetooth or Wi-Fi to the paired watch, never the
+      internet). HUD and MAP work; Pause, Save and Load are a long-press away. Not yet tried on
+      a real watch.
+- [ ] **Save slots and buzzes.** Turn the bezel to pick a save slot, a buzz confirms, plus
+      haptics: rumble requests, or events read from game memory (for example losing a life)
+      buzz the watch.
+- [x] **MAP.** A game's own minimap shown live and bigger; a grabbed map screen with a dot where
+      you are; or, for games with no map, a map that fills in as you play. Turn the bezel to
+      zoom, tap to centre on yourself.
+- [ ] **CHEAT slice.** Turn cheats on and off from the watch. Needs cheats in Kernelcade first.
+- [ ] **PAD slice.** Extra buttons on the watch, set per game.
 - [ ] **Watch as a steering wheel for kart racers.** Tilt the wrist to steer. Bezel clicks are too
       steppy to steer with on their own, so the bezel sets steering sensitivity instead.
       Auto-accelerate by default, with a toggle to turn it off. Tap to brake or drift, flick to
       use an item. Optionally hold the phone in the other hand for gas, brake and item buttons
       (works best when the game is on a TV or tablet).
-- [ ] **Custom watch HUD per game.** Each game profile lists several cut-outs (rectangles) of the
+- [x] **Custom watch HUD per game.** Each game profile lists several cut-outs (rectangles) of the
       live game screen, arranged on the round watch face. Each cut-out sends at a low frame rate
       (2 to 10 fps, set per cut-out) and only when its pixels change. Stats read from game memory
-      can be mixed in. Kettle Classics get profiles first; games without one get a default HUD
-      (save, load, pause). Add a low-refresh battery mode, and an option to show the DS bottom
-      screen on the watch.
+      can be mixed in. Kernel Drop, Kip's Parlor, Fields of Silk and Seedbound have profiles;
+      other games get a default HUD (the whole screen, small, with save, load and pause).
+- [ ] **HUD extras.** A low-refresh battery mode, and an option to show the DS bottom screen on
+      the watch.
 - [ ] **Tiny Pocket games on the watch.** Small Kettle Forge games that run on the watch itself,
       with gesture input: flick to jump, shake for an item, and a party mode.
 
