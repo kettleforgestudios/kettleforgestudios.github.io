@@ -150,6 +150,28 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
   </div>
 </section>
 
+<section class="kf-card" id="try-nibs">
+  <div class="card-head">
+    <div class="title-tags"><h2>Try the cloud Nibs yourself</h2> <span class="state soon">Coming with the Nibs build</span></div>
+    <p class="blurb">Zombie story.nib and CatEars.nib use Claude. You run them on your own free Cloudflare Worker with your own Anthropic API key, so your key and your cat's data stay in your account. One Worker serves both Nibs.</p>
+  </div>
+  <div class="card-body">
+    <p><strong>1. Update the device over Wi-Fi.</strong> No USB cable needed on Husk OS 0.17 or newer. Open <strong>UPDATES</strong> on the device, or open <code>http://DEVICE-IP/update</code> in a browser on the same network and upload the <code>_OTA.bin</code> file. If the device can't find your Wi-Fi, join its <code>HuskOS-Setup</code> network and use <code>http://192.168.4.1/update</code>.</p>
+    <p><strong>2. Add your Wi-Fi networks.</strong> Open <code>http://DEVICE-IP/</code> (or <code>http://192.168.4.1/</code> on <code>HuskOS-Setup</code>) and save up to five networks, such as home and a phone hotspot. The device joins whichever saved network is strongest nearby.</p>
+    <p><strong>3. Set up your Worker on a computer.</strong> You need Node.js, a free Cloudflare account and an Anthropic API key from the Claude Console. In the Worker folder, run:</p>
+<pre>npm install
+npx wrangler login
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put DEVICE_KEY
+npx wrangler secret put CATEARS_PAGE_KEY
+npx wrangler deploy</pre>
+    <p>Make <code>DEVICE_KEY</code> and <code>CATEARS_PAGE_KEY</code> long random strings that only you know. The deploy prints your Worker's address.</p>
+    <p><strong>4. Connect the device.</strong> Open <code>http://DEVICE-IP/zombie</code> and save your Worker's address and your <code>DEVICE_KEY</code>. CatEars.nib uses the same settings.</p>
+    <p><strong>5. Open the CatEars log on your phone.</strong> Go to <code>https://YOUR-WORKER/catears?k=YOUR-CATEARS_PAGE_KEY</code> and add it to your home screen. Anyone you share that link with can see the log and tag meows.</p>
+    <p class="note">Claude usage is billed to your own Anthropic account. CatEars.nib learns from the meows you tag, so its guesses start rough and improve over the first week or two.</p>
+  </div>
+</section>
+
 <footer class="kf-footer">
   <p><a href="/">&larr; Back to Kettle Forge Studios</a></p>
   <p>Husk OS was previously called Lesion OS. Boards that still run Lesion OS get their updates from the separate <a href="https://github.com/CrazyLegsMalone/lesion_os_updates">Lesion OS update feed</a>; new installs should use the Husk OS download above.</p>
