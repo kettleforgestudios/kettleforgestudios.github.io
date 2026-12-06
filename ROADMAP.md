@@ -26,7 +26,9 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
 - [x] **Player About text.** "Clean-room ... Powered by SameBoy" reads as contradictory. Reword
       to "a web player by Kettle Forge Studios, built on the open-source emulator SameBoy".
 - [ ] **About and press section.** Who is behind the studio, contact, logos, screenshots and
-      one-line descriptions for press and partners.
+      one-line descriptions for press and partners. First version live at /about/ (studio intro,
+      fact sheet, one-liners, press kit downloads). Still needs the owner's own story, location
+      (if public), press email and whether to name themselves.
 - [ ] **Photo of Husk OS running.** A photo of the board running Husk OS on its page. (EthaGauge
       already shows its calculator screen.)
 - [ ] **Per-game pages.** Screenshot, controls, short description and changelog for each Kettle
