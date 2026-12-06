@@ -120,6 +120,9 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 .term .sbar .esc-top{padding:4px 6px 4px 0;font-size:inherit;letter-spacing:inherit;text-transform:none;color:var(--gold)}
 .term .sbar .esc-top::after{content:none}
 @media (max-width:360px){.sbar .hide-xs{display:none}}
+/* Teaser under the header: one line, a different one on each visit */
+.teaser{margin:-12px 0 26px;font:14px/1.6 var(--mono);letter-spacing:.06em;color:var(--dim)}
+.teaser::before{content:"// ";color:var(--gold);opacity:.7}
 /* Tap to decode: corrupted letters (marked .cx) show the real letter for a moment */
 .tx .cx{cursor:text;-webkit-tap-highlight-color:transparent}
 .tx .cx.fixed{color:var(--text);text-shadow:0 0 8px rgba(255,247,236,.5)}
@@ -161,6 +164,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
   </div>
   <div class="radar" aria-hidden="true"></div>
 </header>
+<p class="teaser" id="teaser">transmissions from the forge. not everything gets through.</p>
 
 <!--
   HOW TO ADD A SIGNAL  (this page lives at kettleforgestudios.com/signal)
@@ -280,6 +284,24 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
   <p><a href="/" class="esc">&lt; escape</a></p>
 </footer>
 </main>
+<script>
+  // A different teaser line on each visit, like the home page tagline. The
+  // HTML text above is the default (shown if scripts are off). Add or remove
+  // lines here freely. Keep them lowercase.
+  (function () {
+    var lines = [
+      "transmissions from the forge. not everything gets through.",
+      "we log what we hear. you decide what it means.",
+      "signals intercepted. some are ours.",
+      "the kettle hums at night. we write it down.",
+      "incoming. decode at your own pace.",
+      "if you found this, you were meant to.",
+      "st_tic from the workshop. keep list_ning."
+    ];
+    var el = document.getElementById("teaser");
+    if (el) el.textContent = lines[Math.floor(Math.random() * lines.length)];
+  })();
+</script>
 <script>
 // Transmission player. Sounds are made in the browser (Web Audio), so there
 // are no audio files. Nothing plays until the visitor taps TUNE IN.
