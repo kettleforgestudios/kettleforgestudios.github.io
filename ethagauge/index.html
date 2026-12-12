@@ -69,6 +69,9 @@ h2{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.12em;text-trans
 .split .section-title{margin-bottom:14px}
 .split p{margin:0 0 12px;color:#2C3944}
 .split .note{color:var(--muted);font-size:14px}
+/* Watch app section: small "In testing" tag and the note under its cards */
+.watch-tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--brass-soft);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.02em}
+.watch-note{margin:14px 0 0;color:var(--muted);font-size:15px}
 
 footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--muted)}
 footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:12px}
@@ -96,7 +99,7 @@ footer .small{font-size:13px}
     <h1>EthaGauge</h1>
     <p class="by">by Kettle Forge Labs</p>
     <p class="lede">True proof and gallons for ethanol plants and distillers. An offline Android calculator built on the public TTB gauging tables.</p>
-    <div class="status"><span class="dot"></span><span><b>Alpha 1.34</b>, coming to Google Play</span></div>
+    <div class="status"><span class="dot"></span><span><b>Alpha 1.40</b>, coming to Google Play</span></div>
   </div>
 
   <div class="shots">
@@ -136,6 +139,26 @@ footer .small{font-size:13px}
           <p>CSV files, printable PDF log sheets, and a full backup you can restore.</p>
         </li>
       </ul>
+    </section>
+
+    <section>
+      <h2>EthaGauge on your watch <span class="watch-tag">In testing</span></h2>
+      <p class="section-title">A Wear OS version for quick numbers on the plant floor.</p>
+      <ul class="features">
+        <li>
+          <h3>Proof</h3>
+          <p>True proof from a hydrometer reading and temperature, in &deg;F or &deg;C.</p>
+        </li>
+        <li>
+          <h3>Yeast count</h3>
+          <p>A tap dial for live, dead and budding cells.</p>
+        </li>
+        <li>
+          <h3>Drop</h3>
+          <p>Fill rate and time to fill.</p>
+        </li>
+      </ul>
+      <p class="watch-note">It works offline like the phone app, and updates install from the watch's own Settings.</p>
     </section>
 
     <section class="split">
