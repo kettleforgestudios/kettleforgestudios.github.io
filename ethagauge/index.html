@@ -82,6 +82,11 @@ footer .small{font-size:13px}
   .hero{padding-top:40px}
   section{padding-top:44px}
 }
+/* Round watch screenshots (the PNGs are already cut to circles) */
+.watch-shots{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin:0 0 26px}
+.watch-shots figure{margin:0;width:min(220px,70vw)}
+.watch-shots img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 20px rgba(22,33,43,.35))}
+.watch-shots figcaption{margin-top:10px;text-align:center;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
@@ -144,6 +149,22 @@ footer .small{font-size:13px}
     <section>
       <h2>EthaGauge on your watch <span class="watch-tag">In testing</span></h2>
       <p class="section-title">A Wear OS version for quick numbers on the plant floor.</p>
+      <div class="watch-shots">
+        <figure>
+          <picture>
+            <source srcset="/assets/ethagauge/watch-proof-menu.webp" type="image/webp">
+            <img src="/assets/ethagauge/watch-proof-menu.png" width="480" height="480" loading="lazy" decoding="async" alt="EthaGauge on a round watch: the home menu with Proof, Yeast, Drop and Fill, showing a proof of 196.4 in the middle">
+          </picture>
+          <figcaption>The watch home menu</figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source srcset="/assets/ethagauge/watch-yeast-dial.webp" type="image/webp">
+            <img src="/assets/ethagauge/watch-yeast-dial.png" width="480" height="480" loading="lazy" decoding="async" alt="EthaGauge yeast count dial on a round watch: Live, Dead and Budding wedges with their counts">
+          </picture>
+          <figcaption>The yeast count dial</figcaption>
+        </figure>
+      </div>
       <ul class="features">
         <li>
           <h3>Proof</h3>
