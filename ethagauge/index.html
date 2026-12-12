@@ -15,19 +15,20 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="EthaGauge app icon and its Proof calculator screen">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F5F1">
+<meta name="theme-color" content="#162A38">
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
 :root{
-  --bg:#F6F5F1; --paper:#FFFFFF; --ink:#16212B; --muted:#5A6570; --line:#E3DFD5;
-  --navy:#1F3A4D; --brass:#A87A1E; --brass-soft:#F2C14E;
+  /* Dark look, in the EthaGauge app's own navy with its brass accents */
+  --bg:#162A38; --paper:#1F3A4D; --ink:#F4F1E8; --muted:#A9B7C3; --line:#30506A;
+  --navy:#F4F1E8; --brass:#F2C14E; --brass-soft:#F2C14E; --body:#DCE3E9;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased}
-a{color:var(--navy)}
+a{color:var(--brass-soft)}
 .wrap{max-width:960px;margin:0 auto;padding:0 22px}
 
 /* Top bar: links back to the main site */
@@ -36,14 +37,14 @@ a{color:var(--navy)}
 .home{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;letter-spacing:.01em}
 .home img{height:26px;width:auto}
 .top .back{font-size:14px;color:var(--muted);text-decoration:none}
-.top .back:hover,.home:hover{color:var(--navy)}
+.top .back:hover,.home:hover{color:var(--brass-soft)}
 
 /* Hero */
 .hero{padding:56px 22px 8px;text-align:center}
-.app-icon{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 18px;box-shadow:0 6px 18px rgba(31,58,77,.18)}
+.app-icon{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 18px;box-shadow:0 0 0 1px rgba(244,241,232,.14),0 8px 22px rgba(0,0,0,.4)}
 h1{margin:0;font-size:clamp(34px,7vw,46px);line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--navy)}
 .by{margin:6px 0 0;color:var(--muted);font-size:15px}
-.lede{max-width:560px;margin:18px auto 0;font-size:clamp(17px,2.4vw,19px);color:#2C3944}
+.lede{max-width:560px;margin:18px auto 0;font-size:clamp(17px,2.4vw,19px);color:var(--body)}
 .status{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:6px 14px;border:1px solid var(--line);
   border-radius:999px;background:var(--paper);font-size:13px;color:var(--muted)}
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--brass-soft);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
@@ -54,7 +55,7 @@ h1{margin:0;font-size:clamp(34px,7vw,46px);line-height:1.1;font-weight:700;lette
 .shot{margin:0;text-align:center}
 .shot figcaption{margin-top:14px;font-size:14px;color:var(--muted)}
 .phone{width:clamp(230px,66vw,268px);border-radius:36px;background:#0E0F11;padding:9px;
-  box-shadow:0 24px 48px -18px rgba(22,33,43,.45),0 8px 18px -10px rgba(22,33,43,.35)}
+  box-shadow:0 0 0 1px rgba(244,241,232,.10),0 24px 48px -18px rgba(0,0,0,.6),0 8px 18px -10px rgba(0,0,0,.5)}
 .phone .screen{display:block;width:100%;height:auto;border-radius:28px;background:#141118}
 
 /* Sections */
@@ -63,14 +64,14 @@ h2{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.12em;text-trans
 .section-title{margin:0 0 24px;font-size:clamp(22px,3.6vw,28px);line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0;padding:0;list-style:none}
 .features li{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
-.features h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
+.features h3{margin:0 0 6px;font-size:16px;color:var(--brass-soft)}
 .features p{margin:0;color:var(--muted);font-size:15px}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:34px}
 .split .section-title{margin-bottom:14px}
-.split p{margin:0 0 12px;color:#2C3944}
+.split p{margin:0 0 12px;color:var(--body)}
 .split .note{color:var(--muted);font-size:14px}
 /* Watch app section: small "In testing" tag and the note under its cards */
-.watch-tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--brass-soft);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.02em}
+.watch-tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--brass-soft);color:#16212B;font-size:12px;font-weight:700;letter-spacing:.02em}
 .watch-note{margin:14px 0 0;color:var(--muted);font-size:15px}
 
 footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--muted)}
@@ -85,7 +86,7 @@ footer .small{font-size:13px}
 /* Round watch screenshots (the PNGs are already cut to circles) */
 .watch-shots{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin:0 0 26px}
 .watch-shots figure{margin:0;width:min(220px,70vw)}
-.watch-shots img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 20px rgba(22,33,43,.35))}
+.watch-shots img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
 .watch-shots figcaption{margin-top:10px;text-align:center;color:var(--muted);font-size:14px}
 </style>
 </head>
