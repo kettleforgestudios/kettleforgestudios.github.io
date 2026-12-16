@@ -126,6 +126,14 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 /* Tap to decode: corrupted letters (marked .cx) show the real letter for a moment */
 .tx .cx{cursor:text;-webkit-tap-highlight-color:transparent}
 .tx .cx.fixed{color:var(--text);text-shadow:0 0 8px rgba(255,247,236,.5)}
+/* SIGNAL 005 lines. .tube is a neon tube: hold it and it overheats, scrambles, pops dark and relights.
+   .dice rolls its .die digit when tapped. Both wake up once the signal has typed out (.tx.typed). */
+.tx .tube{color:#ED93B1;text-shadow:0 0 6px #D4537E,0 0 14px #D4537E;transition:opacity .05s}
+.tx .tube.dim{opacity:.55}
+.tx .tube.dark{color:#2C2C2C;text-shadow:none}
+.tx.typed .tube,.tx.typed .dice{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tx.typed .tube{touch-action:none}
+.tx .tube:focus-visible,.tx .dice:focus-visible{outline:1px dashed currentColor;outline-offset:3px;border-radius:2px}
 /* Hidden command line */
 .cli{margin:30px 0 0;font:15px/1.6 var(--mono);color:var(--gold)}
 .cli-out{white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:var(--glow);margin:0 0 6px}
@@ -175,7 +183,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
   Style rule (owner's choice): every deployment update is a short radio
   transmission, all in the same frame:
     >> INCOMING TRANSMISSION
-    >> SIGNAL NNN                (next number: SIGNAL 005, 006...)
+    >> SIGNAL NNN                (next number: SIGNAL 006, 007...)
     >> MM.DD.YYYY · H:MM AM CST  (Central time of the moment it marks, 12-hour)
     (blank line, then a few short lowercase lines)
     >> END TRANSMISSION
@@ -187,6 +195,9 @@ body.term main{position:relative;z-index:2;padding-top:58px}
     dete<span class="cx" data-fix="c">#</span>ted
   Optional: data-glitch / data-drop on the <pre> add live static breakups
   while it types (see SIGNAL 003).
+  Optional touch lines (see SIGNAL 005; these two skip the tap-to-decode wrap):
+    <span class="tube">a line</span>   neon tube: hold it and it overheats, pops, relights.
+    <span class="dice">roll d<span class="die">1</span>ce</span>   tap the line and the digit rolls 1 to 6.
   Copy the newest <article> block, paste it at the BOTTOM of
   <div class="timeline"> (oldest first), and change: the id (signal-NNN), the card title
   (Signal NNN), the card date (MM.DD.YYYY, same as the stamp), the
@@ -270,6 +281,23 @@ plug in. fl<span class="cx" data-fix="a">_</span>sh.
 the source page went d<span class="cx" data-fix="a">_</span>rk.
 we a<span class="cx" data-fix="s">_</span>ked the bureau.
 the bureau ans<span class="cx" data-fix="w">#</span>ered.
+<span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
+  </div>
+</article>
+
+<article class="kf-card" id="signal-005">
+  <div class="card-head">
+    <h2>Signal 005</h2>
+    <span class="post-date"><a href="#signal-005"><time datetime="2026-12-15">12.15.2026</time></a></span>
+  </div>
+  <div class="card-body">
+<div class="tune"><span>&gt;&gt; SIGNAL 005 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Signal 005"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL 005
+&gt;&gt; 12.15.2026 &middot; 9:12 PM CST</span>
+
+<span class="dice">pawns are rolling d<span class="die">1</span>ce in a back room.</span>
+<span class="tube">do not touch the neon tubes. h0t.</span>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
@@ -480,10 +508,134 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
       (function next() {
         var wait = 0;
         while (i < steps.length) { wait = steps[i++](); if (wait && !quick) break; }
-        if (i < steps.length) setTimeout(next, wait); else sc.stop();
+        if (i < steps.length) setTimeout(next, wait); else { sc.stop(); arm(tx); }
       })();
     }, { once: true });
   });
+
+  // SIGNAL 005 touch lines. They wake up once a signal has finished typing.
+  // Sound only ever starts from the visitor's own touch, click or key press.
+  function arm(tx) {
+    tx.classList.add("typed");
+    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice"), function (el) {
+      el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
+    });
+  }
+  function hit(secs, vol, type, freq) {
+    var c = audio(); if (!c) return;
+    var n = noiseBuf(c, secs, function (x) { return Math.pow(1 - x, 2); });
+    var f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    var g = c.createGain(); g.gain.value = vol;
+    n.connect(f); f.connect(g); g.connect(c.destination); n.start();
+  }
+  function lineOf(target, cls) { return target && target.closest ? target.closest(".tx.typed ." + cls) : null; }
+  // Dice: tap the line and the digit tumbles 14 times, slowing down, then lands on a new number.
+  function roll(line) {
+    var die = line.querySelector(".die"); if (!die || line._rolling) return;
+    line._rolling = true;
+    var from = die.textContent, n = 0, delay = 45;
+    (function tumble() {
+      var d; n++;
+      do { d = String(1 + Math.floor(Math.random() * 6)); } while (d === die.textContent || (n >= 14 && d === from));
+      die.textContent = d;
+      if (n >= 14) { try { hit(0.12, 0.5, "lowpass", 500); } catch (e) {} line._rolling = false; return; }
+      try { hit(0.035, 0.3, "bandpass", 700 + Math.random() * 900); } catch (e) {}
+      delay = Math.round(delay * 1.18); setTimeout(tumble, delay);
+    })();
+  }
+  // Hot tube: heat builds while it is held (about 1.6 seconds to full), letting go cools it at once.
+  var scramble = "#@_=*01^~&", holds = {};
+  function neon(el) { return el._neon || (el._neon = { base: el.textContent, heat: 0, timer: null, dead: false, hum: null }); }
+  function setText(el, t) { if (el.firstChild && el.firstChild.nodeType === 3 && el.childNodes.length === 1) el.firstChild.nodeValue = t; else el.textContent = t; }
+  function humOn(s) {
+    var c = audio(); if (!c || s.hum) return;
+    var g = c.createGain(); g.gain.value = 0; g.connect(c.destination);
+    var a = c.createOscillator(); a.type = "sawtooth"; a.frequency.value = 60; a.connect(g); a.start();
+    var b = c.createOscillator(); b.type = "square"; b.frequency.value = 120; b.connect(g); b.start();
+    s.hum = { c: c, g: g, a: a, b: b };
+  }
+  function humSet(s) {
+    var h = s.hum; if (!h) return; var t = h.c.currentTime;
+    h.g.gain.setTargetAtTime(0.03 + s.heat * 0.09, t, 0.03);
+    h.a.frequency.setTargetAtTime(60 + s.heat * 180, t, 0.05);
+    h.b.frequency.setTargetAtTime(120 + s.heat * 420, t, 0.05);
+  }
+  function humOff(s) {
+    var h = s.hum; if (!h) return; s.hum = null; var t = h.c.currentTime;
+    h.g.gain.cancelScheduledValues(t); h.g.gain.setTargetAtTime(0, t, 0.02);
+    try { h.a.stop(t + 0.2); h.b.stop(t + 0.2); } catch (e) {}
+    setTimeout(function () { try { h.g.disconnect(); } catch (e) {} }, 400);
+  }
+  function paint(el, s) {
+    var out = "", heat = s.heat;
+    for (var i = 0; i < s.base.length; i++) {
+      var ch = s.base.charAt(i);
+      out += (ch !== " " && Math.random() < heat * 0.6) ? scramble.charAt(Math.floor(Math.random() * scramble.length)) : ch;
+    }
+    setText(el, out);
+    var r = 6 + Math.round(heat * 26);
+    el.style.color = heat > 0.6 ? "#ffffff" : (heat > 0.25 ? "#F4C0D1" : "#ED93B1");
+    el.style.textShadow = "0 0 " + r + "px #D4537E,0 0 " + (r * 2) + "px " + (heat > 0.6 ? "#E24B4A" : "#D4537E");
+  }
+  function rest(el, s) { s.heat = 0; setText(el, s.base); el.style.color = ""; el.style.textShadow = ""; }
+  function blow(el, s) {
+    clearInterval(s.timer); s.timer = null; s.dead = true; humOff(s); rest(el, s); el.classList.add("dark");
+    try { hit(0.35, 0.5, "highpass", 300); kick(1); } catch (e) {}
+    // Dark for 0.7 seconds, then it flickers back on. Reduced motion: one clean relight, no flicker.
+    var seq = quick ? [700] : [700, 90, 120, 70, 200, 60], lit = false, i = 0;
+    (function step() {
+      if (i >= seq.length) { s.dead = false; el.classList.remove("dark"); return; }
+      setTimeout(function () {
+        lit = !lit;
+        if (lit) { el.classList.remove("dark"); try { hit(0.05, 0.18, "highpass", 2500); kick(0.5); } catch (e) {} }
+        else el.classList.add("dark");
+        i++; step();
+      }, seq[i]);
+    })();
+  }
+  function press(el) {
+    var s = neon(el); if (s.dead || s.timer) return;
+    try { humOn(s); } catch (e) {}
+    s.timer = setInterval(function () {
+      s.heat = Math.min(1, s.heat + 0.05); paint(el, s); try { humSet(s); } catch (e) {}
+      if (s.heat >= 1) blow(el, s);
+    }, 80);
+  }
+  function release(el) {
+    var s = el && el._neon; if (!s) return;
+    if (s.timer) { clearInterval(s.timer); s.timer = null; }
+    humOff(s);
+    if (!s.dead) rest(el, s);
+  }
+  function letGo(id) { var el = holds[id]; if (el) { delete holds[id]; release(el); } }
+  document.addEventListener("pointerdown", function (e) {
+    var el = lineOf(e.target, "tube"); if (!el) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    if (!el._leave) { el._leave = true; el.addEventListener("pointerleave", function (ev) { letGo(ev.pointerId); }); }
+    holds[e.pointerId] = el; press(el);
+  });
+  ["pointerup", "pointercancel"].forEach(function (n) { document.addEventListener(n, function (e) { letGo(e.pointerId); }); });
+  window.addEventListener("blur", function () { Object.keys(holds).forEach(letGo); });
+  document.addEventListener("contextmenu", function (e) { if (lineOf(e.target, "tube") && Object.keys(holds).length) e.preventDefault(); });
+  document.addEventListener("click", function (e) { var line = lineOf(e.target, "dice"); if (line) roll(line); });
+  // Keyboard: Enter or Space rolls the dice; holding either one heats the tube.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var d = lineOf(e.target, "dice"), t = lineOf(e.target, "tube");
+    if (d && e.target === d) { e.preventDefault(); if (!e.repeat) roll(d); }
+    else if (t && e.target === t) { e.preventDefault(); if (!e.repeat) { holds.key = t; press(t); } }
+  });
+  document.addEventListener("keyup", function () { letGo("key"); });
+  document.addEventListener("focusout", function (e) { if (holds.key && holds.key === e.target) letGo("key"); });
+  // At rest the tube dims for a split second now and then, like a real one.
+  if (!quick) setInterval(function () {
+    if (document.hidden) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".tx .tube"), function (el) {
+      var s = el._neon; if ((s && (s.dead || s.timer)) || Math.random() >= 0.3) return;
+      el.classList.add("dim"); setTimeout(function () { el.classList.remove("dim"); }, 70);
+    });
+  }, 900);
 
   // Hidden command line. Replies come back in the same weak-signal voice.
   var form = document.getElementById("cli"), inp = document.getElementById("cli-in"), out = document.getElementById("cli-out");
