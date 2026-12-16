@@ -133,7 +133,17 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 .tx .tube.dark{color:#2C2C2C;text-shadow:none}
 .tx.typed .tube,.tx.typed .dice{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .tx.typed .tube{touch-action:none}
-.tx .tube:focus-visible,.tx .dice:focus-visible{outline:1px dashed currentColor;outline-offset:3px;border-radius:2px}
+/* SIGNAL 001/003/004 lines: .beacon beeps morse, .flash fills a progress bar, .lamp switches the transmission dark. */
+.tx.typed .beacon,.tx.typed .flash,.tx.typed .lamp{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted rgba(255,201,51,.45);text-underline-offset:4px}
+.tx .beacon.on{color:var(--text);text-shadow:0 0 10px rgba(255,247,236,.7)}
+.tx .readout{color:var(--dim);text-shadow:none;transition:opacity .6s}
+.tx .readout.gone{opacity:0}
+.tx .flash .readout.ok{color:var(--text)}
+.tx.lightsout{text-shadow:none}
+.tx.lightsout,.tx.lightsout *{color:#2C2C2C!important;text-shadow:none!important}
+.tx.lightsout .lamp{color:#4a3a2a!important}
+.tx.lightsout .cur{background:#2C2C2C}
+.tx .tube:focus-visible,.tx .dice:focus-visible,.tx .beacon:focus-visible,.tx .flash:focus-visible,.tx .lamp:focus-visible{outline:1px dashed currentColor;outline-offset:3px;border-radius:2px}
 /* Hidden command line */
 .cli{margin:30px 0 0;font:15px/1.6 var(--mono);color:var(--gold)}
 .cli-out{white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:var(--glow);margin:0 0 6px}
@@ -198,6 +208,11 @@ body.term main{position:relative;z-index:2;padding-top:58px}
   Optional touch lines (see SIGNAL 005; these two skip the tap-to-decode wrap):
     <span class="tube">a line</span>   neon tube: hold it and it overheats, pops, relights.
     <span class="dice">roll d<span class="die">1</span>ce</span>   tap the line and the digit rolls 1 to 6.
+  More touch lines (see SIGNAL 001, 003, 004; tap-to-decode letters inside still work):
+    <span class="beacon">a line</span>   tap it and it beeps a short morse reply, shown as dots and dashes.
+    <span class="flash">a line</span>    tap it and a flash progress bar fills, then clears.
+    <span class="lamp">a line</span>     tap it and the whole transmission goes dark; tap again to relight.
+  Owner's rule: every signal gets at least one thing to touch (POP buttons count).
   Copy the newest <article> block, paste it at the BOTTOM of
   <div class="timeline"> (oldest first), and change: the id (signal-NNN), the card title
   (Signal NNN), the card date (MM.DD.YYYY, same as the stamp), the
@@ -222,7 +237,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 
 transmission array on<span class="cx" data-fix="l">--</span>ine.
 this frequency is n<span class="cx" data-fix="o">_</span>w open.
-keep listening.
+<span class="beacon">keep listening.</span>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
@@ -262,7 +277,7 @@ popopopop<span class="cx" data-fix="o">_</span>popop
 
 new device dete<span class="cx" data-fix="c">#</span>ted: ESP32-S3.
 any .bin acc<span class="cx" data-fix="ep">--</span>ted.
-plug in. fl<span class="cx" data-fix="a">_</span>sh.
+<span class="flash">plug in. fl<span class="cx" data-fix="a">_</span>sh.</span>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
@@ -278,7 +293,7 @@ plug in. fl<span class="cx" data-fix="a">_</span>sh.
 &gt;&gt; SIGNAL 004
 &gt;&gt; 12.04.2026 &middot; 9:13 PM CST</span>
 
-the source page went d<span class="cx" data-fix="a">_</span>rk.
+<span class="lamp">the source page went d<span class="cx" data-fix="a">_</span>rk.</span>
 we a<span class="cx" data-fix="s">_</span>ked the bureau.
 the bureau ans<span class="cx" data-fix="w">#</span>ered.
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
@@ -513,11 +528,11 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     }, { once: true });
   });
 
-  // SIGNAL 005 touch lines. They wake up once a signal has finished typing.
+  // Touch lines (SIGNAL 001, 003, 004, 005). They wake up once a signal has finished typing.
   // Sound only ever starts from the visitor's own touch, click or key press.
   function arm(tx) {
     tx.classList.add("typed");
-    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice"), function (el) {
+    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice,.beacon,.flash,.lamp"), function (el) {
       el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
     });
   }
@@ -542,6 +557,78 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
       try { hit(0.035, 0.3, "bandpass", 700 + Math.random() * 900); } catch (e) {}
       delay = Math.round(delay * 1.18); setTimeout(tumble, delay);
     })();
+  }
+  // A short beep (sine) for morse and the flasher's chirps.
+  function beep(secs, freq, vol) {
+    var c = audio(); if (!c) return; var t = c.currentTime;
+    var o = c.createOscillator(); o.type = "sine"; o.frequency.value = freq;
+    var g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.008);
+    g.gain.setValueAtTime(vol || 0.12, t + Math.max(0.01, secs - 0.012));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + secs + 0.02);
+  }
+  // A small text readout that hangs after a touch line, then fades away.
+  function readout(line) {
+    var r = line.querySelector(".readout");
+    if (!r) { r = document.createElement("span"); r.className = "readout"; r.setAttribute("aria-live", "polite"); line.appendChild(r); }
+    clearTimeout(r._t); r.classList.remove("gone", "ok"); return r;
+  }
+  function fade(r, after) {
+    r._t = setTimeout(function () { r.classList.add("gone"); r._t = setTimeout(function () { r.textContent = ""; }, 700); }, after);
+  }
+  // Beacon (SIGNAL 001): tap and it answers in morse, K F S, drawn as it beeps.
+  var MORSE = "-.- ..-. ...", UNIT = 75;
+  function beacon(line) {
+    if (line._busy) return; line._busy = true;
+    var r = readout(line); r.textContent = "  "; var i = 0;
+    (function sym() {
+      if (i >= MORSE.length) { line.classList.remove("on"); line._busy = false; fade(r, 2200); return; }
+      var ch = MORSE.charAt(i++); r.textContent += ch;
+      if (ch === " ") { setTimeout(sym, UNIT * 3); return; }
+      var len = ch === "-" ? UNIT * 3 : UNIT;
+      try { beep(len / 1000, 660, 0.1); kick(0.6); } catch (e) {}
+      line.classList.add("on"); setTimeout(function () { line.classList.remove("on"); }, len);
+      setTimeout(sym, len + UNIT);
+    })();
+  }
+  // Flash (SIGNAL 003): tap and a progress bar fills, chirping, then reads ok.
+  function flash(line) {
+    if (line._busy) return; line._busy = true;
+    var r = readout(line), n = 0, W = 10;
+    (function fill() {
+      var bar = ""; for (var k = 0; k < W; k++) bar += k < n ? "#" : "-";
+      r.textContent = "  [" + bar + "] " + (n * 10) + "%";
+      if (n >= W) {
+        setTimeout(function () { r.textContent = "  [" + bar + "] ok."; r.classList.add("ok"); try { beep(0.08, 880, 0.1); setTimeout(function () { beep(0.12, 1320, 0.1); }, 110); } catch (e) {} line._busy = false; fade(r, 2600); }, 250);
+        return;
+      }
+      try { beep(0.025, 1400 + n * 60, 0.05); kick(0.35); } catch (e) {}
+      n++; setTimeout(fill, quick ? 0 : 90 + Math.random() * 140);
+    })();
+  }
+  // Lamp (SIGNAL 004): tap and the transmission goes dark; tap again and it flickers back on.
+  function lamp(line) {
+    var tx = line.closest(".tx"); if (!tx || line._busy) return;
+    if (!tx.classList.contains("lightsout")) {
+      tx.classList.add("lightsout"); try { hit(0.04, 0.4, "lowpass", 900); kick(0.8); } catch (e) {}
+      return;
+    }
+    line._busy = true; try { hit(0.04, 0.4, "lowpass", 900); } catch (e) {}
+    var seq = quick ? [120] : [120, 70, 90, 60, 160], lit = false, i = 0;
+    (function step() {
+      if (i >= seq.length) { tx.classList.remove("lightsout"); line._busy = false; return; }
+      setTimeout(function () {
+        lit = !lit; tx.classList.toggle("lightsout", !lit);
+        if (lit) { try { hit(0.04, 0.15, "highpass", 2500); kick(0.5); } catch (e) {} }
+        i++; step();
+      }, seq[i]);
+    })();
+  }
+  var taps = { beacon: beacon, flash: flash, lamp: lamp };
+  function tapLine(target) {
+    for (var k in taps) { var l = lineOf(target, k); if (l) return { el: l, fn: taps[k] }; }
+    return null;
   }
   // Hot tube: heat builds while it is held (about 1.6 seconds to full), letting go cools it at once.
   var scramble = "#@_=*01^~&", holds = {};
@@ -618,13 +705,18 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
   ["pointerup", "pointercancel"].forEach(function (n) { document.addEventListener(n, function (e) { letGo(e.pointerId); }); });
   window.addEventListener("blur", function () { Object.keys(holds).forEach(letGo); });
   document.addEventListener("contextmenu", function (e) { if (lineOf(e.target, "tube") && Object.keys(holds).length) e.preventDefault(); });
-  document.addEventListener("click", function (e) { var line = lineOf(e.target, "dice"); if (line) roll(line); });
+  document.addEventListener("click", function (e) {
+    var line = lineOf(e.target, "dice"); if (line) roll(line);
+    // A tap on a damaged letter inside a touch line only decodes the letter.
+    var t = tapLine(e.target); if (t && !(e.target.closest && e.target.closest(".cx"))) t.fn(t.el);
+  });
   // Keyboard: Enter or Space rolls the dice; holding either one heats the tube.
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
     var d = lineOf(e.target, "dice"), t = lineOf(e.target, "tube");
     if (d && e.target === d) { e.preventDefault(); if (!e.repeat) roll(d); }
     else if (t && e.target === t) { e.preventDefault(); if (!e.repeat) { holds.key = t; press(t); } }
+    else { var o = tapLine(e.target); if (o && e.target === o.el) { e.preventDefault(); if (!e.repeat) o.fn(o.el); } }
   });
   document.addEventListener("keyup", function () { letGo("key"); });
   document.addEventListener("focusout", function (e) { if (holds.key && holds.key === e.target) letGo("key"); });
