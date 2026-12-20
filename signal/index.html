@@ -1216,6 +1216,8 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     ];
     layers.forEach(function (L) {
       g.strokeStyle = L[2];
+      // The dark edge goes underneath what is already drawn, so it never dulls earlier bright cracks.
+      g.globalCompositeOperation = L[3] ? "destination-over" : "source-over";
       // Group by width so each layer is only a few strokes.
       var groups = {};
       for (var i = from; i < to; i++) {
@@ -1228,6 +1230,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
         g.stroke();
       }
     });
+    g.globalCompositeOperation = "source-over";
   }
 
   /* ================= The frozen screen ================= */
