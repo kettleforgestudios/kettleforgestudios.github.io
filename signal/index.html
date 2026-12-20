@@ -184,21 +184,22 @@ body.term main{position:relative;z-index:2;padding-top:58px}
    the cracks and the sparkles are canvases on top. It sits under the CRT scanlines so it looks part of the screen. */
 .kf-ice{position:fixed;inset:0;z-index:48;cursor:pointer;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .kf-ice canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.kf-ice .fog{position:absolute;inset:0;opacity:0;
-  background:radial-gradient(ellipse at 50% 50%,rgba(185,220,250,.05) 0,rgba(190,222,252,.2) 50%,rgba(222,240,255,.5) 100%);
-  -webkit-backdrop-filter:blur(3px) saturate(.5) brightness(1.1);backdrop-filter:blur(3px) saturate(.5) brightness(1.1);
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.12) 30%,#000 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.12) 30%,#000 100%);
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:300% 300%;mask-size:300% 300%;
-  transition:opacity 1s ease-out,-webkit-mask-size 2.8s cubic-bezier(.25,.6,.3,1),mask-size 2.8s cubic-bezier(.25,.6,.3,1)}
-.kf-ice.on .fog{opacity:1;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.kf-ice .fog{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease-out;
+  background:rgba(215,235,255,.14);
+  -webkit-backdrop-filter:blur(2.5px) saturate(.6) brightness(1.08);backdrop-filter:blur(2.5px) saturate(.6) brightness(1.08);
+  /* Only along the edges (as deep as the frost), so the middle of the page stays sharp. */
+  -webkit-mask-image:linear-gradient(to right,#000,transparent var(--band,80px)),linear-gradient(to left,#000,transparent var(--band,80px)),linear-gradient(to bottom,#000,transparent var(--band,80px)),linear-gradient(to top,#000,transparent var(--band,80px));
+  mask-image:linear-gradient(to right,#000,transparent var(--band,80px)),linear-gradient(to left,#000,transparent var(--band,80px)),linear-gradient(to bottom,#000,transparent var(--band,80px)),linear-gradient(to top,#000,transparent var(--band,80px))}
+.kf-ice.on .fog{opacity:1}
 .kf-ice.broken .fog{display:none}
 .kf-ice.broken canvas,.kf-ice.broken .hint{visibility:hidden}
 .kf-ice.melt{opacity:0;transition:opacity .45s ease}
-.kf-ice .hint{position:absolute;left:0;right:0;bottom:calc(13% + env(safe-area-inset-bottom,0px));text-align:center;
-  font:600 13px/1.6 var(--mono,ui-monospace,monospace);letter-spacing:.32em;padding-left:.32em;color:#f0f8ff;
-  text-shadow:0 0 10px rgba(130,195,255,.95),0 1px 3px rgba(0,25,50,.7);opacity:0;transition:opacity 1.2s ease 2.2s}
-.kf-ice.on .hint{opacity:.92}
-.kf-ice .pips{display:block;margin-top:10px;letter-spacing:0;padding:0}
+.kf-ice .hint{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;text-align:center;
+  font:600 13px/1.6 var(--mono,ui-monospace,monospace);letter-spacing:.32em;padding:10px 18px 9px calc(18px + .32em);color:#f0f8ff;
+  background:rgba(8,16,28,.84);border:1px solid rgba(190,225,255,.45);border-radius:999px;box-shadow:0 0 18px rgba(120,190,255,.25);
+  text-shadow:0 0 8px rgba(130,195,255,.8);opacity:0;transition:opacity 1s ease 1.8s}
+.kf-ice.on .hint{opacity:1}
+.kf-ice .pips{display:block;margin-top:6px;letter-spacing:0;padding:0}
 .kf-ice .pips i{display:inline-block;width:8px;height:8px;margin:0 6px;border:1px solid rgba(235,247,255,.9);transform:rotate(45deg);transition:background .15s,box-shadow .15s}
 .kf-ice .pips i.on{background:#f0f8ff;box-shadow:0 0 10px #9fd4ff}
 body.term{overflow-x:clip}
@@ -208,7 +209,7 @@ body.kf-iced .loss{display:none}  /* no random signal-loss fade while the ice an
 .kf-quake{animation:kfShake .22s cubic-bezier(.36,.07,.19,.97)}
 @keyframes kfShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
 @media (prefers-reduced-motion:reduce){.kf-shake,.kf-quake,.tx .door.rap,.tx .cracks.seep{animation:none}
-  .kf-ice .fog{-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:opacity .6s}.kf-ice .hint{transition:opacity .6s}}
+  .kf-ice .fog{transition:opacity .6s}.kf-ice .hint{transition:opacity .6s}}
 </style>
 </head>
 <body class="term">
@@ -853,7 +854,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
 </script>
 <script>
 // SIGNAL 006: ice and light.
-// After 006 types out, frost grows over the whole screen from the edges, with
+// After 006 types out, frost creeps in around the edges of the screen, with
 // a cold wind. Each tap cracks the ice where you touch it (crack, thud, shake,
 // buzz). The third tap shatters it: the frost breaks into real pieces that
 // spin and fall, with ice dust. Then three heavy knocks answer from behind the
@@ -1073,90 +1074,117 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
 
   /* ================= Frost ================= */
   var ice = null, state = "idle", owner = null, busy = false;
-  // Frost strokes come in a few weights: [width, opacity]. Stems are thickest, tiny barbs thinnest.
-  var LOOK = [[1.3, 0.6], [0.9, 0.45], [0.9, 0.5], [0.65, 0.36], [0.6, 0.38], [0.45, 0.28], [1.2, 0.5]];
+  // Frost like on a real window in winter: a frosted crust that hugs the screen edges and
+  // gathers thickest in the corners, with fine feathery crystals along its inner edge.
+  // The middle stays clear (just a faint sheet of ice with a soft shine), so the title,
+  // the signal text and the prompt can still be read.
+  function frostReach(W, H) { return clamp(Math.min(W, H) * 0.13, 38, 90); }
   function growFrost(I) {
-    var W = I.W, H = I.H, segs = [], cx = W / 2, cy = H / 2;
-    var speed = quick ? 1e9 : Math.max(W, H) * 0.42;   // how fast frost creeps inward (px per second)
-    var C = 0.44;                                       // the clear middle, as a share of the screen
-    function inMiddle(x, y) { var dx = (x - cx) / (W / 2), dy = (y - cy) / (H / 2); return dx * dx + dy * dy < C * C; }
-    function edgeDist(x, y) { return Math.max(0, Math.min(x, y, W - x, H - y)); }
-    // One fern frond, like frost on a window: a stem that curls gently inward with
-    // feathery side branches in pairs, and tiny barbs on those.
-    function frond(x, y, ang, len, depth, t0, budget) {
-      var step = depth === 0 ? 4 : depth === 1 ? 3 : 2.4, n = Math.max(2, Math.floor(len / step)), d = 0, side = 1;
-      var curl = rr(-0.035, 0.035), lim = C * rr(0.9, 1.2);
+    var W = I.W, H = I.H, band = frostReach(W, H), s = I.frost._s;
+    var full = makeCanvas(W, H, s), g = full._g;
+    I.full = full; I.band = band; I.twinkles = [];
+    if (!g) return;
+    // 1. A thin sheet of ice over everything, with two faint diagonal shines.
+    g.fillStyle = "rgba(205,228,255,.045)"; g.fillRect(0, 0, W, H);
+    [[0.18, 0.1], [0.62, 0.05]].forEach(function (sh) {
+      var x0 = W * sh[0], lg = g.createLinearGradient(x0, 0, x0 + W * 0.35, H * 0.4);
+      lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(0.5, "rgba(235,245,255," + sh[1] + ")"); lg.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    });
+    // 2. The frosted crust: soft, uneven and grainy, worked out at half size and smoothed up.
+    var k = 0.5, lw = Math.ceil(W * k), lh = Math.ceil(H * k), low = makeCanvas(lw, lh, 1), lg2 = low._g;
+    if (lg2) {
+      var img = lg2.createImageData(lw, lh), d = img.data, B = band * k, soft = B * 0.9;
+      function grid(cell) {
+        var gw = Math.ceil(lw / cell) + 2, gh = Math.ceil(lh / cell) + 2, a = new Float32Array(gw * gh);
+        for (var i = 0; i < a.length; i++) a[i] = rnd();
+        return { c: cell, w: gw, a: a };
+      }
+      function val(G, x, y) {
+        var fx = x / G.c, fy = y / G.c, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, a = G.a, w = G.w;
+        tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+        var p = a[iy * w + ix], q = a[iy * w + ix + 1], r = a[(iy + 1) * w + ix], t = a[(iy + 1) * w + ix + 1];
+        return (p + (q - p) * tx) * (1 - ty) + (r + (t - r) * tx) * ty;
+      }
+      var n0 = grid(Math.max(lw, lh) / 5), n1 = grid(20), n2 = grid(7), n3 = grid(2.5);
+      for (var y = 0; y < lh; y++) for (var x = 0; x < lw; x++) {
+        var u = Math.min(x, lw - 1 - x), v = Math.min(y, lh - 1 - y);
+        // Distance to the nearest edge, rounded off so the corners hold more frost.
+        var e = -soft * Math.log(Math.exp(-u / soft) + Math.exp(-v / soft));
+        var nz = val(n1, x, y) * 0.55 + val(n2, x, y) * 0.3 + val(n3, x, y) * 0.15;
+        var t = (e + (nz - 0.5) * B * 0.9 + (val(n0, x, y) - 0.5) * B * 1.1) / B;   // deeper in some places, thinner in others
+        var a = clamp((1 - t) / 0.7, 0, 1); a = a * a * (3 - 2 * a);
+        if (a <= 0.004) continue;
+        var o = (y * lw + x) * 4, al = a * (0.5 + 0.4 * nz) * (0.72 + 0.28 * rnd());
+        d[o] = 222 + nz * 25; d[o + 1] = 238 + nz * 12; d[o + 2] = 255; d[o + 3] = Math.round(al * 255);
+      }
+      lg2.putImageData(img, 0, 0);
+      g.imageSmoothingEnabled = true; g.drawImage(low, 0, 0, W, H);
+    }
+    // 3. Feathery crystals growing in from the edges, only as far as the crust reaches.
+    var segs = [];
+    function edge(x, y) { return Math.min(x, W - x, y, H - y); }
+    function frond(x, y, ang, len, depth, stop) {
+      var step = depth === 0 ? 3 : 2.2, n = Math.max(2, Math.floor(len / step)), side = 1, curl = rr(-0.04, 0.04);
       for (var i = 0; i < n; i++) {
-        ang += curl + rr(-0.08, 0.08) * (depth ? 1.4 : 1);
+        ang += curl + rr(-0.09, 0.09);
         var nx = x + Math.cos(ang) * step, ny = y + Math.sin(ang) * step;
-        var dx = (nx - cx) / (W / 2), dy = (ny - cy) / (H / 2); if (dx * dx + dy * dy < lim * lim) break;
-        var f = 1 - i / n;
-        segs.push([x, y, nx, ny, depth * 2 + (f > 0.5 ? 0 : 1), t0 + d / speed]);
-        d += step;
-        if (depth === 0 && i % 2 === 1 && budget.n > 0) {
-          // A pair of side branches, one on each side, shorter toward the tip.
-          for (var sd = -1; sd <= 1; sd += 2) if (rnd() < 0.8) {
-            budget.n--; frond(nx, ny, ang + sd * rr(0.9, 1.15), len * 0.3 * f * rr(0.6, 1.1), 1, t0 + d / speed, budget);
-          }
-        } else if (depth === 1 && i > 0 && rnd() < 0.45) {
-          side = -side; frond(nx, ny, ang + side * rr(0.9, 1.1), len * 0.4 * f * rr(0.6, 1), 2, t0 + d / speed, budget);
-        }
+        if (edge(nx, ny) > stop) break;
+        var f = 1 - i / n; segs.push([x, y, nx, ny, depth, f]);
+        if (depth === 0 && i % 2 === 1) {
+          for (var sd = -1; sd <= 1; sd += 2) if (rnd() < 0.75) frond(nx, ny, ang + sd * rr(0.9, 1.15), len * 0.3 * f * rr(0.6, 1.1), 1, stop);
+        } else if (depth === 1 && rnd() < 0.35) { side = -side; frond(nx, ny, ang + side, len * 0.3 * f, 2, stop); }
         x = nx; y = ny;
       }
     }
-    // Seeds all along the edges.
-    var per = 2 * (W + H), count = Math.round(clamp(per / 52, 26, 70)), m = Math.min(W, H);
-    for (var s = 0; s < count; s++) {
-      var u = (s + rnd() * 0.8) / count * per, x, y;
-      if (u < W) { x = u; y = -2; } else if (u < W + H) { x = W + 2; y = u - W; } else if (u < 2 * W + H) { x = 2 * W + H - u; y = H + 2; } else { x = -2; y = per - u; }
-      var toC = Math.atan2(cy - y, cx - x) + rr(-0.7, 0.7);
-      var reach = Math.min(Math.hypot(cx - x, cy - y) * rr(0.35, 0.75), m * rr(0.22, 0.45));
-      frond(x, y, toC, reach, 0, rr(0, 0.4), { n: 30 });
+    var per = 2 * (W + H), count = Math.round(per / 16);
+    for (var c = 0; c < count; c++) {
+      var pu = (c + rnd()) / count * per, sx, sy, inA;
+      if (pu < W) { sx = pu; sy = 0; inA = PI / 2; } else if (pu < W + H) { sx = W; sy = pu - W; inA = PI; }
+      else if (pu < 2 * W + H) { sx = 2 * W + H - pu; sy = H; inA = -PI / 2; } else { sx = 0; sy = per - pu; inA = 0; }
+      var stop = band * rr(0.7, 1.25);
+      frond(sx, sy, inA + rr(-0.75, 0.75), stop * rr(0.8, 1.5), 0, stop);
     }
-    // A scatter of six-armed frost stars in the frosted band.
-    for (var k = 0; k < 22; k++) {
-      var sx = rr(0, W), sy = rr(0, H); if (inMiddle(sx, sy)) continue;
-      var r = rr(5, 13), a0 = rnd() * TAU, st = edgeDist(sx, sy) / speed + 0.3;
-      for (var arm = 0; arm < 6; arm++) {
-        var aa = a0 + arm * TAU / 6, ex = sx + Math.cos(aa) * r, ey = sy + Math.sin(aa) * r;
-        segs.push([sx, sy, ex, ey, 2, st]);
-        for (var b = 1; b <= 2; b++) {
-          var bx = sx + Math.cos(aa) * r * b / 3, by = sy + Math.sin(aa) * r * b / 3, bl = r * (0.45 - b * 0.1);
-          segs.push([bx, by, bx + Math.cos(aa + 1) * bl, by + Math.sin(aa + 1) * bl, 5, st + 0.05]);
-          segs.push([bx, by, bx + Math.cos(aa - 1) * bl, by + Math.sin(aa - 1) * bl, 5, st + 0.05]);
-        }
-      }
-    }
-    // Fine rime: specks that thin out toward the middle.
-    for (var p = 0; p < 1400; p++) {
-      var px = rr(0, W), py = rr(0, H), dx = (px - cx) / (W / 2), dy = (py - cy) / (H / 2), dd = Math.sqrt(dx * dx + dy * dy);
-      if (rnd() > (dd - C) * 1.6) continue;
-      var ra = rnd() * TAU, rl = rr(0.6, 2.2);
-      segs.push([px, py, px + Math.cos(ra) * rl, py + Math.sin(ra) * rl, 6, edgeDist(px, py) / speed + rr(0, 0.4)]);
-    }
-    segs.sort(function (a, b) { return a[5] - b[5]; });
-    I.segs = segs; I.si = 0;
-    // Sparkles sit on some of the stems and twinkle once the frost reaches them.
-    I.twinkles = [];
-    for (var q = 0; q < 46 && segs.length; q++) {
-      var sg = segs[Math.floor(rnd() * segs.length)];
-      I.twinkles.push({ x: sg[2], y: sg[3], t: sg[5], ph: rnd() * TAU, sp: rr(1.2, 3.2), r: rr(2.5, 5.5) });
-    }
-  }
-  function drawFrost(g, segs, from, to) {
-    if (to <= from) return;
     g.lineCap = "round";
-    // Two passes per weight: a soft blue glow, then the bright crystal line.
-    for (var pass = 0; pass < 2; pass++) {
-      for (var k = 0; k < LOOK.length; k++) {
-        g.beginPath(); var any = false;
-        for (var i = from; i < to; i++) { var s = segs[i]; if (s[4] !== k) continue; g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); any = true; }
-        if (!any) continue;
-        if (pass === 0) { g.lineWidth = LOOK[k][0] * 3.2; g.strokeStyle = "rgba(140,200,255," + (LOOK[k][1] * 0.22).toFixed(3) + ")"; }
-        else { g.lineWidth = LOOK[k][0]; g.strokeStyle = "rgba(238,247,255," + LOOK[k][1] + ")"; }
-        g.stroke();
-      }
+    var looks = [[1.1, 0.42], [0.7, 0.32], [0.5, 0.24]];
+    for (var pass = 0; pass < 2; pass++) for (var lv = 0; lv < 3; lv++) {
+      g.beginPath();
+      segs.forEach(function (sg) { if (sg[4] === lv) { g.moveTo(sg[0], sg[1]); g.lineTo(sg[2], sg[3]); } });
+      if (pass === 0) { g.lineWidth = looks[lv][0] * 3; g.strokeStyle = "rgba(150,205,255," + (looks[lv][1] * 0.25).toFixed(3) + ")"; }
+      else { g.lineWidth = looks[lv][0]; g.strokeStyle = "rgba(240,248,255," + looks[lv][1] + ")"; }
+      g.stroke();
     }
+    // 4. Tiny ice grains catching the light, and a few sparkles that twinkle.
+    g.fillStyle = "rgba(250,253,255,.75)";
+    for (var p = 0; p < 900; p++) {
+      var px = rr(0, W), py = rr(0, H); if (edge(px, py) > band * rr(0.2, 1.1)) continue;
+      var r = rr(0.4, 1.1); g.fillRect(px, py, r, r);
+    }
+    for (var q = 0; q < 40 && segs.length; q++) {
+      var sg = segs[Math.floor(rnd() * segs.length)];
+      I.twinkles.push({ x: sg[2], y: sg[3], ph: rnd() * TAU, sp: rr(1.2, 3.2), r: rr(2.5, 5) });
+    }
+    I.grown = quick;
+    if (quick) { I.frost._g.drawImage(full, 0, 0, W, H); }
+    else I.mask = makeCanvas(W, H, 0.25);
+  }
+  // While the frost grows, show the finished frost only within "reach" pixels of each edge.
+  function showFrost(I, t) {
+    var g = I.frost._g, W = I.W, H = I.H, dur = 2.4;
+    var f = clamp(t / dur, 0, 1), ease = 1 - Math.pow(1 - f, 3), R = Math.max(1, I.band * 1.6 * ease);
+    g.clearRect(0, 0, W, H);
+    if (f >= 1 || !I.mask || !I.mask._g) { g.drawImage(I.full, 0, 0, W, H); I.grown = true; return; }
+    var m = I.mask._g; m.clearRect(0, 0, W, H); m.globalCompositeOperation = "lighter";
+    function side(x0, y0, x1, y1, rx, ry, rw, rh) {
+      var lg = m.createLinearGradient(x0, y0, x1, y1);
+      lg.addColorStop(0, "#fff"); lg.addColorStop(0.75, "#fff"); lg.addColorStop(1, "rgba(255,255,255,0)");
+      m.fillStyle = lg; m.fillRect(rx, ry, rw, rh);
+    }
+    side(0, 0, 0, R, 0, 0, W, R); side(0, H, 0, H - R, 0, H - R, W, R);
+    side(0, 0, R, 0, 0, 0, R, H); side(W, 0, W - R, 0, W - R, 0, R, H);
+    m.globalCompositeOperation = "source-over";
+    g.globalAlpha = Math.min(1, f * 3); g.drawImage(I.full, 0, 0, W, H); g.globalAlpha = 1;
+    g.globalCompositeOperation = "destination-in"; g.drawImage(I.mask, 0, 0, W, H); g.globalCompositeOperation = "source-over";
   }
 
   /* ================= Cracks ================= */
@@ -1250,6 +1278,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     root.appendChild(fog); root.appendChild(frost); root.appendChild(crk); root.appendChild(gl); root.appendChild(hint);
     ice = { root: root, frost: frost, crk: crk, gl: gl, hint: hint, W: W, H: H, g: 0, taps: 0, cracks: [], flares: [], chips: [] };
     growFrost(ice);
+    root.style.setProperty("--band", Math.round(ice.band * 1.3) + "px");
     document.body.appendChild(root);
     root.addEventListener("pointerdown", iceTap);
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (ice) root.classList.add("on"); }); });
@@ -1260,11 +1289,8 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
   function iceFrame(dt) {
     var I = ice; if (!I) return false;
     I.g += dt;
-    // Frost keeps growing until every crystal is drawn.
-    if (I.si < I.segs.length) {
-      var end = I.si; while (end < I.segs.length && I.segs[end][5] <= I.g) end++;
-      drawFrost(I.frost._g, I.segs, I.si, end); I.si = end;
-    }
+    // Frost creeps in from the edges until it is all there.
+    if (!I.grown) showFrost(I, I.g);
     // Cracks run outward from each tap.
     I.cracks.forEach(function (c) {
       if (c.i >= c.segs.length) return; c.t += dt;
@@ -1276,7 +1302,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     if (!quick) {
       g.globalCompositeOperation = "lighter";
       I.twinkles.forEach(function (s) {
-        if (s.t > I.g) return; s.ph += dt * s.sp;
+        if (!I.grown) return; s.ph += dt * s.sp;
         var k = Math.pow(Math.max(0, Math.sin(s.ph)), 14); if (k > 0.03) star(g, s.x, s.y, s.r * (0.5 + k), k * 0.9);
       });
       var ct = I.cracks.length ? I.cracks[I.cracks.length - 1].t : 0;
@@ -1293,7 +1319,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
         g.fillStyle = "rgba(235,248,255,.95)"; g.beginPath(); g.moveTo(-p.s, -p.s * 0.4); g.lineTo(p.s, -p.s * 0.6); g.lineTo(p.s * 0.2, p.s * 0.7); g.closePath(); g.fill();
         g.restore();
       }
-    } else if (I.si >= I.segs.length && !I.dots) {
+    } else if (!I.dots) {
       // Reduced motion: still sparkles, drawn once.
       I.dots = true; I.twinkles.forEach(function (s, n) { if (n % 3 === 0) star(g, s.x, s.y, s.r * 0.8, 0.6); });
     }
@@ -1472,17 +1498,17 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
   // How bright the light behind the door is at time t (seconds). It bursts, wavers as something
   // passes in front of it (smooth dips, never a strobe), goes still, then fades out.
   function level(t, dur) {
-    if (quick) return t < 0.7 ? t / 0.7 * 0.8 : t < dur - 1.2 ? 0.8 : 0.8 * Math.max(0, (dur - t) / 1.2);
-    var a = t < 0.09 ? t / 0.09 * 1.3 : t < 0.5 ? 1.3 - (t - 0.09) / 0.41 * 0.4 : 0.9;
-    var dips = [[0.75, 0.1, 0.7], [1.15, 0.07, 0.5], [1.6, 0.16, 0.8], [2.2, 0.09, 0.55], [2.6, 0.12, 0.4]];
+    if (quick) return t < 0.5 ? t / 0.5 * 0.8 : t < dur - 0.8 ? 0.8 : 0.8 * Math.max(0, (dur - t) / 0.8);
+    var a = t < 0.08 ? t / 0.08 * 1.3 : t < 0.4 ? 1.3 - (t - 0.08) / 0.32 * 0.4 : 0.9;
+    var dips = [[0.6, 0.08, 0.6], [1.0, 0.1, 0.5]];
     for (var i = 0; i < dips.length; i++) { var z = (t - dips[i][0]) / dips[i][1]; a *= 1 - dips[i][2] * Math.exp(-z * z); }
-    var still = clamp((t - 2.9) / 0.6, 0, 1);
+    var still = clamp((t - 1.2) / 0.3, 0, 1);
     a += (1 - still) * 0.035 * (Math.sin(t * 57) + Math.sin(t * 83 + 1));
-    var fade = dur - 1.3; if (t > fade) a *= Math.max(0, 1 - (t - fade) / 1.3);
+    var fade = dur - 0.9; if (t > fade) a *= Math.max(0, 1 - (t - fade) / 0.9);
     return Math.max(0, a);
   }
   function light(cr) {
-    var dur = quick ? 3.4 : 4.9, t = 0, n = Math.ceil(dur * 60), lv = new Float32Array(n);
+    var dur = quick ? 2.2 : 2.6, t = 0, n = Math.ceil(dur * 60), lv = new Float32Array(n);
     for (var i = 0; i < n; i++) lv[i] = Math.min(1, level(i / 60, dur) * 0.85);
     try { roarSound(lv, dur); } catch (e) {}
     shake("kf-shake"); buzz([90, 40, 160, 60, 60]);
