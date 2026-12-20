@@ -164,6 +164,50 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 @media (max-width:520px){body.term{font-size:14px}.sbar{font-size:11px;letter-spacing:.08em;padding:6px 10px}.sbar .hide-s{display:none}body.term main{padding:64px 16px 56px}.term .kf-card .card-head,.term .kf-card .card-body{padding-left:14px;padding-right:14px}.term .tx{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.crt::after,.radar::before,.radar::after,.bars i,.sbar .live::before,.term .esc::after{animation:none!important}.radar::after{opacity:.8}}
 </style>
+<style>
+/* SIGNAL 006: ice and light (the script for it sits at the end of the page).
+   .door is the line you knock on; .cracks is the line light pours through.
+   Once 006 types out, frost grows over the screen (.kf-ice). Three taps break it,
+   the pieces fall on .kf-fx, then knocks answer and light comes through .cracks. */
+.tx .door{display:inline-block;color:#cfe3ff;text-shadow:0 0 6px rgba(150,200,255,.6),0 0 16px rgba(120,180,255,.2)}
+.tx.typed .door{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted rgba(170,215,255,.45);text-underline-offset:4px}
+.tx .door:focus-visible{outline:1px dashed currentColor;outline-offset:3px;border-radius:2px}
+.tx .door.rap{animation:kfRap .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes kfRap{0%{transform:none}22%{transform:translate(-2px,1px) scale(1.05);text-shadow:0 0 10px rgba(200,230,255,.95),0 0 22px rgba(140,200,255,.5)}100%{transform:none}}
+/* --i (0 to about 1.3) is how bright the light behind the door is right now; the script sets it every frame. */
+.tx .cracks{--i:0;color:#F3C77A;text-shadow:0 0 4px rgba(255,190,90,.35);transition:color .9s ease}
+.tx .cracks.seep{animation:kfSeep .55s ease-out}
+@keyframes kfSeep{30%{color:#FFE3A8;text-shadow:0 0 6px #FFC933,0 0 18px rgba(255,140,40,.7)}}
+.tx .cracks.glow{color:#FFF1CC;transition:none;
+  text-shadow:0 0 calc(3px + 7px*var(--i)) rgba(255,201,51,calc(.35 + .6*var(--i))),0 0 calc(24px*var(--i)) rgba(255,159,46,calc(.9*var(--i))),0 0 calc(60px*var(--i)) rgba(255,110,25,calc(.7*var(--i)))}
+/* The frozen screen: a soft frosted haze (.fog) that closes in from the edges, the frost crystals,
+   the cracks and the sparkles are canvases on top. It sits under the CRT scanlines so it looks part of the screen. */
+.kf-ice{position:fixed;inset:0;z-index:48;cursor:pointer;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.kf-ice canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kf-ice .fog{position:absolute;inset:0;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(185,220,250,.05) 0,rgba(190,222,252,.2) 50%,rgba(222,240,255,.5) 100%);
+  -webkit-backdrop-filter:blur(3px) saturate(.5) brightness(1.1);backdrop-filter:blur(3px) saturate(.5) brightness(1.1);
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.12) 30%,#000 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.12) 30%,#000 100%);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:300% 300%;mask-size:300% 300%;
+  transition:opacity 1s ease-out,-webkit-mask-size 2.8s cubic-bezier(.25,.6,.3,1),mask-size 2.8s cubic-bezier(.25,.6,.3,1)}
+.kf-ice.on .fog{opacity:1;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.kf-ice.broken .fog{opacity:0;transition:opacity .35s ease-out}
+.kf-ice.broken canvas,.kf-ice.broken .hint{visibility:hidden}
+.kf-ice.melt{opacity:0;transition:opacity .45s ease}
+.kf-ice .hint{position:absolute;left:0;right:0;bottom:calc(13% + env(safe-area-inset-bottom,0px));text-align:center;
+  font:600 13px/1.6 var(--mono,ui-monospace,monospace);letter-spacing:.32em;padding-left:.32em;color:#f0f8ff;
+  text-shadow:0 0 10px rgba(130,195,255,.95),0 1px 3px rgba(0,25,50,.7);opacity:0;transition:opacity 1.2s ease 2.2s}
+.kf-ice.on .hint{opacity:.92}
+.kf-ice .pips{display:block;margin-top:10px;letter-spacing:0;padding:0}
+.kf-ice .pips i{display:inline-block;width:8px;height:8px;margin:0 6px;border:1px solid rgba(235,247,255,.9);transform:rotate(45deg);transition:background .15s,box-shadow .15s}
+.kf-ice .pips i.on{background:#f0f8ff;box-shadow:0 0 10px #9fd4ff}
+.kf-fx{position:fixed;inset:0;width:100%;height:100%;z-index:49;pointer-events:none}
+.kf-shake{animation:kfShake .42s cubic-bezier(.36,.07,.19,.97)}
+.kf-quake{animation:kfShake .22s cubic-bezier(.36,.07,.19,.97)}
+@keyframes kfShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
+@media (prefers-reduced-motion:reduce){.kf-shake,.kf-quake,.tx .door.rap,.tx .cracks.seep{animation:none}
+  .kf-ice .fog{-webkit-mask-size:100% 100%;mask-size:100% 100%;transition:opacity .6s}.kf-ice .hint{transition:opacity .6s}}
+</style>
 </head>
 <body class="term">
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -193,7 +237,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
   Style rule (owner's choice): every deployment update is a short radio
   transmission, all in the same frame:
     >> INCOMING TRANSMISSION
-    >> SIGNAL NNN                (next number: SIGNAL 006, 007...)
+    >> SIGNAL NNN                (next number: SIGNAL 007, 008...)
     >> MM.DD.YYYY · H:MM AM CST  (Central time of the moment it marks, 12-hour)
     (blank line, then a few short lowercase lines)
     >> END TRANSMISSION
@@ -212,6 +256,9 @@ body.term main{position:relative;z-index:2;padding-top:58px}
     <span class="beacon">a line</span>   tap it and it beeps a short morse reply, shown as dots and dashes.
     <span class="flash">a line</span>    tap it and a flash progress bar fills, then clears.
     <span class="lamp">a line</span>     tap it and the whole transmission goes dark; tap again to relight.
+  SIGNAL 006 only (its own script at the end of the page): once it types out the screen freezes;
+    three taps break the ice, then knocks answer and light pours through <span class="cracks">.
+    Three taps on <span class="door"> knock again afterwards.
   Owner's rule: every signal gets at least one thing to touch (POP buttons count).
   Copy the newest <article> block, paste it at the BOTTOM of
   <div class="timeline"> (oldest first), and change: the id (signal-NNN), the card title
@@ -313,6 +360,22 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
 
 <span class="dice">pawns are rolling d<span class="die">1</span>ce in a back room.</span>
 <span class="tube">do not touch the neon tubes. h0t.</span>
+<span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
+  </div>
+</article>
+<article class="kf-card" id="signal-006">
+  <div class="card-head">
+    <h2>Signal 006</h2>
+    <span class="post-date"><a href="#signal-006"><time datetime="2026-12-20">12.20.2026</time></a></span>
+  </div>
+  <div class="card-body">
+<div class="tune"><span>&gt;&gt; SIGNAL 006 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Signal 006"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL 006
+&gt;&gt; 12.20.2026 &middot; 12:21 AM CST</span>
+
+<span class="door">we knocked. it is cold out h<span class="cx" data-fix="e">3</span>re.</span>
+<span class="cracks">light moves through the cr<span class="cx" data-fix="a">4</span>cks in the door.</span>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
@@ -528,11 +591,11 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     }, { once: true });
   });
 
-  // Touch lines (SIGNAL 001, 003, 004, 005). They wake up once a signal has finished typing.
+  // Touch lines (SIGNAL 001, 003, 004, 005, 006). They wake up once a signal has finished typing.
   // Sound only ever starts from the visitor's own touch, click or key press.
   function arm(tx) {
     tx.classList.add("typed");
-    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice,.beacon,.flash,.lamp"), function (el) {
+    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice,.beacon,.flash,.lamp,.door"), function (el) {
       el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
     });
   }
@@ -784,6 +847,717 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     }
     setTimeout(cut, 15000 + Math.random() * 10000);
   }
+})();
+</script>
+<script>
+// SIGNAL 006: ice and light.
+// After 006 types out, frost grows over the whole screen from the edges, with
+// a cold wind. Each tap cracks the ice where you touch it (crack, thud, shake,
+// buzz). The third tap shatters it: the frost breaks into real pieces that
+// spin and fall, with ice dust. Then three heavy knocks answer from behind the
+// door, and light pours out through the "cracks" line: warm rays, a glow and
+// dust floating in the beams. The light wavers like a lamp moving behind the
+// door, goes still, then fades. Later, three quick taps on the door line knock
+// again and the light answers again.
+// Every sound is made here with Web Audio (no audio files), and only after the
+// visitor has tapped TUNE IN. With reduced motion turned on there is no frost
+// growth, shaking, flying pieces or flicker: the frost fades in and out and the
+// light glows up and down smoothly.
+(function () {
+  "use strict";
+  var SEL = 'pre.tx[aria-label="Signal 006"]';
+  var posts = document.querySelectorAll(SEL);
+  if (!posts.length) return;
+  var quick = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var rnd = Math.random, PI = Math.PI, TAU = PI * 2;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function rr(a, b) { return a + rnd() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  /* ================= Sound ================= */
+  var AC = window.AudioContext || window.webkitAudioContext, A = null, bus = null, verb = null;
+  function au() {
+    if (!AC) return null;
+    if (!A) {
+      try { A = new AC(); } catch (e) { AC = null; return null; }
+      // Everything goes through a gentle limiter so the big moments never clip.
+      bus = A.createDynamicsCompressor();
+      bus.threshold.value = -16; bus.knee.value = 12; bus.ratio.value = 5; bus.attack.value = 0.003; bus.release.value = 0.25;
+      bus.connect(A.destination);
+      // A small echoing room (made from fading noise) so knocks and ice have space around them.
+      verb = A.createConvolver(); verb.buffer = room(2.6, 2.4);
+      var vg = A.createGain(); vg.gain.value = 0.4; verb.connect(vg); vg.connect(bus);
+    }
+    if (A.state === "suspended") A.resume();
+    return A;
+  }
+  function room(secs, decay) {
+    var n = Math.floor(A.sampleRate * secs), b = A.createBuffer(2, n, A.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / n, decay); }
+    return b;
+  }
+  function noise(secs, shape) {
+    var n = Math.max(1, Math.floor(A.sampleRate * secs)), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * (shape ? shape(i / n) : 1);
+    var s = A.createBufferSource(); s.buffer = b; return s;
+  }
+  // Send a sound to the speakers: its volume, left/right position and how much echoes in the room.
+  function send(node, vol, pan, wet) {
+    var g = A.createGain(); g.gain.value = vol; node.connect(g);
+    var last = g;
+    if (A.createStereoPanner && pan) { var p = A.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); last = p; }
+    last.connect(bus);
+    if (wet) { var w = A.createGain(); w.gain.value = wet; last.connect(w); w.connect(verb); }
+    return g;
+  }
+  function filt(type, f, q) { var x = A.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+  // A short burst of shaped, filtered noise (snaps, thuds, crashes).
+  function hiss(t, dur, curve, type, f, q, vol, pan, wet, fTo) {
+    var s = noise(dur, function (x) { return Math.pow(1 - x, curve); }), fl = filt(type, f, q);
+    if (fTo) { fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(fTo, t + dur); }
+    s.connect(fl); send(fl, vol, pan, wet); s.start(t);
+  }
+  // A tone with a quick attack and a fading tail, optionally sliding in pitch.
+  function tone(t, f, dur, vol, type, pan, wet, fTo) {
+    var o = A.createOscillator(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (fTo) o.frequency.exponentialRampToValueAtTime(fTo, t + dur);
+    var g = A.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(1, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); send(g, vol, pan, wet); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // Ice chiming: a bell tone plus a faint, higher overtone.
+  function ping(t, f, vol, pan) {
+    tone(t, f, rr(0.25, 0.6), vol, "sine", pan, 0.7);
+    tone(t, f * rr(2.7, 2.8), rr(0.1, 0.2), vol * 0.4, "sine", pan, 0.7);
+  }
+  // Cold wind while the screen is frozen: a low rush plus a thin whistle that wanders left and right.
+  var wind = null;
+  function windOn() {
+    var a = au(); if (!a || wind) return; var t = a.currentTime;
+    var src = noise(4, null); src.loop = true;
+    var low = filt("lowpass", 380, 0.6), whistle = filt("bandpass", 900, 9);
+    var lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 0.17; lg.gain.value = 320;
+    lfo.connect(lg); lg.connect(whistle.frequency);
+    var m = a.createGain(); m.gain.setValueAtTime(0.0001, t);
+    m.gain.exponentialRampToValueAtTime(0.55, t + 1.3);   // the first gust
+    m.gain.exponentialRampToValueAtTime(0.16, t + 3.8);   // then a steady cold wind
+    src.connect(low); src.connect(whistle);
+    var lw = a.createGain(); lw.gain.value = 0.55; low.connect(lw); lw.connect(m);
+    var ww = a.createGain(); ww.gain.value = 0.22; whistle.connect(ww); ww.connect(m);
+    var out = m, sway = null;
+    if (a.createStereoPanner) {
+      var p = a.createStereoPanner(); m.connect(p); out = p;
+      sway = a.createOscillator(); var sg = a.createGain(); sway.frequency.value = 0.09; sg.gain.value = 0.6;
+      sway.connect(sg); sg.connect(p.pan); sway.start(t);
+    }
+    out.connect(bus); var wg = a.createGain(); wg.gain.value = 0.3; out.connect(wg); wg.connect(verb);
+    src.start(t); lfo.start(t);
+    wind = { src: src, lfo: lfo, sway: sway, m: m };
+    // Little chimes as the frost crystals grow.
+    for (var i = 0; i < 14; i++) ping(t + rr(0.2, 2.9), rr(2800, 6200), 0.022, rr(-0.8, 0.8));
+  }
+  function windOff(secs) {
+    if (!wind || !A) return; var w = wind, t = A.currentTime; wind = null;
+    try {
+      w.m.gain.cancelScheduledValues(t); w.m.gain.setValueAtTime(Math.max(w.m.gain.value, 0.0001), t);
+      w.m.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+      [w.src, w.lfo, w.sway].forEach(function (n) { if (n) n.stop(t + secs + 0.05); });
+    } catch (e) {}
+  }
+  // A crack in the ice: a sharp snap, splinters running outward, a low groan and a thud.
+  function crackSound(level, pan) {
+    var a = au(); if (!a) return; var t = a.currentTime + 0.005;
+    hiss(t, 0.06, 6, "highpass", 2600, 0.7, 1.0, pan, 0.25);
+    for (var i = 0; i < 5 + level * 4; i++)
+      hiss(t + rr(0, 0.22 + level * 0.06), 0.014, 2, "highpass", rr(2500, 7000), 0.7, rr(0.25, 0.5), pan + rr(-0.2, 0.2), 0.3);
+    hiss(t + 0.02, 0.5 + level * 0.15, 1.5, "bandpass", 520, 7, 0.7, pan, 0.4, 120);
+    tone(t, 96, 0.32, 0.85, "sine", pan * 0.5, 0.3, 40);
+    hiss(t, 0.09, 3, "lowpass", 600, 0, 0.6, pan * 0.5, 0.2);
+    for (var k = 0; k < level * 3; k++) ping(t + rr(0.05, 0.4), rr(3000, 7000), 0.03, pan + rr(-0.3, 0.3));
+  }
+  // The ice gives way: a crash, a low boom, then pieces chiming and landing for a couple of seconds.
+  function shatterSound(pan) {
+    var a = au(); if (!a) return; var t = a.currentTime;
+    hiss(t, 1.1, 2.4, "highpass", 1400, 0.6, 1.0, pan, 0.35);
+    hiss(t, 0.6, 3, "bandpass", 2400, 1.2, 0.6, -pan, 0.35);
+    tone(t, 74, 0.8, 1.0, "sine", 0, 0.3, 30);
+    hiss(t, 0.5, 3, "lowpass", 280, 0, 0.9, 0, 0.3);
+    for (var i = 0; i < 34; i++) { var at = Math.pow(rnd(), 1.6) * 1.9; ping(t + 0.03 + at, rr(2200, 7500), 0.05 * (1 - at / 2.4), rr(-0.9, 0.9)); }
+    for (var j = 0; j < 16; j++) hiss(t + rr(0.5, 1.9), 0.03, 3, "bandpass", rr(2000, 5000), 2, rr(0.12, 0.25), rr(-0.9, 0.9), 0.4);
+  }
+  // A knock on a heavy wooden door: the boom of the door, the wood, the knuckle and a rattle in the frame.
+  function knockSound(at, big, pan) {
+    var a = au(); if (!a) return; var t = a.currentTime + at, k = big ? 1 : 0.55;
+    tone(t, 112, 0.38, 1.0 * k, "sine", pan, 0.35, 52);
+    tone(t, 58, 0.6, 0.55 * k, "sine", pan, 0.3, 40);
+    hiss(t, 0.14, 4, "bandpass", 330, 3, 1.1 * k, pan, 0.45);
+    hiss(t, 0.025, 2, "highpass", 1800, 0.7, 0.35 * k, pan, 0.2);
+    hiss(t + 0.01, 0.2, 2, "bandpass", 900, 5, 0.12 * k, pan, 0.3);
+  }
+  // The roar of the light: a rumble, an airy rush and a deep hum, all following the light's brightness.
+  function roarSound(levels, dur) {
+    var a = au(); if (!a) return; var t = a.currentTime + 0.01;
+    var env = a.createGain(); env.gain.value = 0;
+    try { env.gain.setValueCurveAtTime(levels, t, dur); } catch (e) { env.gain.value = 0.6; env.gain.linearRampToValueAtTime(0, t + dur); }
+    send(env, 1, 0, 0.35);
+    var rumble = noise(dur, null), rf = filt("lowpass", 180);
+    rf.frequency.setValueAtTime(180, t); rf.frequency.exponentialRampToValueAtTime(1300, t + 0.18); rf.frequency.exponentialRampToValueAtTime(260, t + dur);
+    var rg = a.createGain(); rg.gain.value = 0.9; rumble.connect(rf); rf.connect(rg); rg.connect(env);
+    var air = noise(dur, null), af = filt("highpass", 2600), ag = a.createGain(); ag.gain.value = 0.1;
+    air.connect(af); af.connect(ag); ag.connect(env);
+    var sub = a.createOscillator(); sub.frequency.setValueAtTime(34, t); sub.frequency.linearRampToValueAtTime(52, t + 0.3); sub.frequency.linearRampToValueAtTime(38, t + dur);
+    var sbg = a.createGain(); sbg.gain.value = 0.6; sub.connect(sbg); sbg.connect(env);
+    var hum = a.createOscillator(); hum.type = "sawtooth"; hum.frequency.value = 98;
+    var hf = filt("lowpass", 420), hg = a.createGain(); hg.gain.value = 0.05; hum.connect(hf); hf.connect(hg); hg.connect(env);
+    [rumble, air, sub, hum].forEach(function (n) { n.start(t); n.stop(t + dur + 0.05); });
+  }
+
+  /* ================= Animation helpers ================= */
+  // One shared frame loop. Each job returns false when it is finished.
+  var jobs = [], running = false, lastT = 0;
+  function addJob(fn) { jobs.push(fn); if (!running) { running = true; lastT = 0; requestAnimationFrame(loop); } }
+  function loop(now) {
+    var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 1 / 60; lastT = now;
+    for (var i = jobs.length - 1; i >= 0; i--) {
+      var keep; try { keep = jobs[i](dt); } catch (e) { keep = false; if (window.console) console.error(e); }
+      if (keep === false) jobs.splice(i, 1);
+    }
+    if (jobs.length) requestAnimationFrame(loop); else running = false;
+  }
+  // A canvas sized to the screen; drawing uses CSS pixels, stored at "scale" pixels per CSS pixel.
+  function makeCanvas(w, h, scale, cls) {
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+    if (cls) c.className = cls;
+    var g = c.getContext("2d"); if (g) g.setTransform(scale, 0, 0, scale, 0, 0);
+    c._g = g; c._s = scale; return c;
+  }
+  // The overlay above everything for flying pieces, dust and light. It only exists while something is on it.
+  var FX = null;
+  function fxAdd(draw) {
+    if (!FX) {
+      var W = innerWidth, H = innerHeight, c = makeCanvas(W, H, Math.min(DPR, 1.5), "kf-fx");
+      if (!c._g) return;
+      c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+      FX = { c: c, g: c._g, W: W, H: H, list: [] };
+      addJob(fxFrame);
+    }
+    FX.list.push(draw);
+  }
+  function fxFrame(dt) {
+    if (!FX) return false;
+    var g = FX.g, s = FX.c._s; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, FX.W, FX.H);
+    for (var i = FX.list.length - 1; i >= 0; i--) {
+      var keep; try { keep = FX.list[i](g, dt); } catch (e) { keep = false; if (window.console) console.error(e); }
+      g.setTransform(s, 0, 0, s, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+      if (keep === false) FX.list.splice(i, 1);
+    }
+    if (!FX.list.length) { FX.c.parentNode && FX.c.parentNode.removeChild(FX.c); FX = null; return false; }
+  }
+  function shake(cls) {
+    if (quick) return;
+    [document.querySelector("main"), ice && ice.root].forEach(function (m) {
+      if (!m) return; m.classList.remove("kf-shake", "kf-quake"); void m.offsetWidth; m.classList.add(cls);
+    });
+  }
+  // A 4-point sparkle, like light catching ice.
+  function star(g, x, y, r, a) {
+    g.globalAlpha = a; g.strokeStyle = "#f4fbff"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r);
+    g.moveTo(x - r * 0.4, y - r * 0.4); g.lineTo(x + r * 0.4, y + r * 0.4); g.moveTo(x + r * 0.4, y - r * 0.4); g.lineTo(x - r * 0.4, y + r * 0.4);
+    g.stroke(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x, y, Math.max(0.8, r * 0.18), 0, TAU); g.fill(); g.globalAlpha = 1;
+  }
+
+  /* ================= Frost ================= */
+  var ice = null, state = "idle", owner = null, busy = false;
+  // Frost strokes come in a few weights: [width, opacity]. Stems are thickest, tiny barbs thinnest.
+  var LOOK = [[1.5, 0.62], [1.0, 0.45], [1.0, 0.5], [0.7, 0.35], [0.7, 0.38], [0.5, 0.26], [1.2, 0.5]];
+  function growFrost(I) {
+    var W = I.W, H = I.H, segs = [], cx = W / 2, cy = H / 2;
+    var speed = quick ? 1e9 : Math.max(W, H) * 0.42;   // how fast frost creeps inward (px per second)
+    var C = 0.44;                                       // the clear middle, as a share of the screen
+    function inMiddle(x, y) { var dx = (x - cx) / (W / 2), dy = (y - cy) / (H / 2); return dx * dx + dy * dy < C * C; }
+    function edgeDist(x, y) { return Math.max(0, Math.min(x, y, W - x, H - y)); }
+    // One fern frond: a stem that wanders inward with feathery side branches, and barbs on those.
+    function frond(x, y, ang, len, depth, t0, budget) {
+      var step = depth ? 3.2 : 5, n = Math.max(2, Math.floor(len / step)), side = rnd() < 0.5 ? 1 : -1, d = 0, lim = C * rr(0.85, 1.2);
+      for (var i = 0; i < n; i++) {
+        ang += rr(-0.12, 0.12) * (depth ? 1.5 : 1);
+        var nx = x + Math.cos(ang) * step, ny = y + Math.sin(ang) * step;
+        if (depth === 0) { var dx = (nx - cx) / (W / 2), dy = (ny - cy) / (H / 2); if (dx * dx + dy * dy < lim * lim) break; }
+        var f = 1 - i / n;
+        segs.push([x, y, nx, ny, depth * 2 + (f > 0.5 ? 0 : 1), t0 + d / speed]);
+        d += step;
+        if (depth < 2 && i > 1 && budget.n > 0 && rnd() < (depth ? 0.55 : 0.42)) {
+          budget.n--; side = -side;
+          frond(nx, ny, ang + side * rr(0.85, 1.15), len * (depth ? 0.32 : 0.36) * f * rr(0.6, 1.1), depth + 1, t0 + d / speed, budget);
+        }
+        x = nx; y = ny;
+      }
+    }
+    // Seeds all along the edges, a little thicker in the corners.
+    var per = 2 * (W + H), count = Math.round(clamp(per / 58, 24, 64));
+    for (var s = 0; s < count; s++) {
+      var u = (s + rnd() * 0.8) / count * per, x, y;
+      if (u < W) { x = u; y = -2; } else if (u < W + H) { x = W + 2; y = u - W; } else if (u < 2 * W + H) { x = 2 * W + H - u; y = H + 2; } else { x = -2; y = per - u; }
+      var toC = Math.atan2(cy - y, cx - x) + rr(-0.6, 0.6);
+      var reach = Math.hypot(cx - x, cy - y) * rr(0.5, 1);
+      frond(x, y, toC, reach, 0, rr(0, 0.35), { n: 40 });
+    }
+    // A scatter of six-armed frost stars in the frosted band.
+    for (var k = 0; k < 22; k++) {
+      var sx = rr(0, W), sy = rr(0, H); if (inMiddle(sx, sy)) continue;
+      var r = rr(5, 13), a0 = rnd() * TAU, st = edgeDist(sx, sy) / speed + 0.3;
+      for (var arm = 0; arm < 6; arm++) {
+        var aa = a0 + arm * TAU / 6, ex = sx + Math.cos(aa) * r, ey = sy + Math.sin(aa) * r;
+        segs.push([sx, sy, ex, ey, 2, st]);
+        for (var b = 1; b <= 2; b++) {
+          var bx = sx + Math.cos(aa) * r * b / 3, by = sy + Math.sin(aa) * r * b / 3, bl = r * (0.45 - b * 0.1);
+          segs.push([bx, by, bx + Math.cos(aa + 1) * bl, by + Math.sin(aa + 1) * bl, 5, st + 0.05]);
+          segs.push([bx, by, bx + Math.cos(aa - 1) * bl, by + Math.sin(aa - 1) * bl, 5, st + 0.05]);
+        }
+      }
+    }
+    // Fine rime: specks that thin out toward the middle.
+    for (var p = 0; p < 1400; p++) {
+      var px = rr(0, W), py = rr(0, H), dx = (px - cx) / (W / 2), dy = (py - cy) / (H / 2), dd = Math.sqrt(dx * dx + dy * dy);
+      if (rnd() > (dd - C) * 1.6) continue;
+      var ra = rnd() * TAU, rl = rr(0.6, 2.2);
+      segs.push([px, py, px + Math.cos(ra) * rl, py + Math.sin(ra) * rl, 6, edgeDist(px, py) / speed + rr(0, 0.4)]);
+    }
+    segs.sort(function (a, b) { return a[5] - b[5]; });
+    I.segs = segs; I.si = 0;
+    // Sparkles sit on some of the stems and twinkle once the frost reaches them.
+    I.twinkles = [];
+    for (var q = 0; q < 46 && segs.length; q++) {
+      var sg = segs[Math.floor(rnd() * segs.length)];
+      I.twinkles.push({ x: sg[2], y: sg[3], t: sg[5], ph: rnd() * TAU, sp: rr(1.2, 3.2), r: rr(2.5, 5.5) });
+    }
+  }
+  function drawFrost(g, segs, from, to) {
+    if (to <= from) return;
+    g.lineCap = "round";
+    // Two passes per weight: a soft blue glow, then the bright crystal line.
+    for (var pass = 0; pass < 2; pass++) {
+      for (var k = 0; k < LOOK.length; k++) {
+        g.beginPath(); var any = false;
+        for (var i = from; i < to; i++) { var s = segs[i]; if (s[4] !== k) continue; g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); any = true; }
+        if (!any) continue;
+        if (pass === 0) { g.lineWidth = LOOK[k][0] * 3.2; g.strokeStyle = "rgba(140,200,255," + (LOOK[k][1] * 0.22).toFixed(3) + ")"; }
+        else { g.lineWidth = LOOK[k][0]; g.strokeStyle = "rgba(238,247,255," + LOOK[k][1] + ")"; }
+        g.stroke();
+      }
+    }
+  }
+
+  /* ================= Cracks ================= */
+  function makeCrack(I, x, y, lv) {
+    var segs = [], diag = Math.hypot(I.W, I.H), R = diag * (0.14 + lv * 0.13), speed = quick ? 1e9 : 2600, spokes = [];
+    // A crack runs out from the tap in short jagged steps, splitting now and then, getting thinner.
+    function run(x0, y0, ang, len, w, depth, d0) {
+      var px = x0, py = y0, d = 0, pts = [[px, py, 0]];
+      while (d < len) {
+        var st = rr(7, 16); ang += rr(-0.32, 0.32);
+        var nx = px + Math.cos(ang) * st, ny = py + Math.sin(ang) * st, f = 1 - d / len;
+        segs.push([px, py, nx, ny, Math.max(0.5, w * (0.35 + 0.65 * f)), (d0 + d) / speed]);
+        d += st; pts.push([nx, ny, d]);
+        if (depth < 2 && rnd() < 0.13) run(nx, ny, ang + (rnd() < 0.5 ? -1 : 1) * rr(0.35, 0.95), (len - d) * rr(0.35, 0.6), w * 0.6, depth + 1, d0 + d);
+        if (depth === 0 && rnd() < 0.05) I.flares.push({ x: nx, y: ny, life: 0.7, max: 0.7, r: rr(5, 9), at: (d0 + d) / speed });
+        px = nx; py = ny;
+      }
+      I.flares.push({ x: px, y: py, life: 0.6, max: 0.6, r: rr(3, 7), at: (d0 + d) / speed });
+      return pts;
+    }
+    var n = 4 + lv * 3, a0 = rnd() * TAU;
+    for (var i = 0; i < n; i++) spokes.push(run(x, y, a0 + i * TAU / n + rr(-0.25, 0.25), R * rr(0.55, 1.1), 1.4 + lv * 0.55, 0, 0));
+    // Rings join neighbouring cracks, like a real impact in ice.
+    function at(pts, r) { for (var j = 1; j < pts.length; j++) if (pts[j][2] >= r) return pts[j]; return null; }
+    for (var k = 1; k <= lv; k++) {
+      var rad = R * (0.12 + 0.17 * k) * rr(0.85, 1.15);
+      for (var s = 0; s < n; s++) {
+        if (rnd() < 0.25) continue;
+        var p = at(spokes[s], rad), q = at(spokes[(s + 1) % n], rad * rr(0.9, 1.1)); if (!p || !q) continue;
+        var steps = 3, lx = p[0], ly = p[1], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), nx = -dy / (len || 1), ny = dx / (len || 1);
+        for (var m = 1; m <= steps; m++) {
+          var j = m < steps ? rr(-0.18, 0.18) * len : 0, tx = p[0] + dx * m / steps + nx * j, ty = p[1] + dy * m / steps + ny * j;
+          segs.push([lx, ly, tx, ty, 0.9 + lv * 0.25, (rad + len * m / steps) / speed]);
+          lx = tx; ly = ty;
+        }
+      }
+    }
+    segs.sort(function (a, b) { return a[5] - b[5]; });
+    // The crushed, whitened spot where the tap landed.
+    var g = I.crk._g, sr = 6 + lv * 5, rg = g.createRadialGradient(x, y, 0, x, y, sr * 2.2);
+    rg.addColorStop(0, "rgba(255,255,255,.9)"); rg.addColorStop(0.35, "rgba(225,242,255,.45)"); rg.addColorStop(1, "rgba(200,230,255,0)");
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, sr * 2.2, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 0.7; g.beginPath();
+    for (var c = 0; c < 10 + lv * 4; c++) { var ca = rnd() * TAU, c0 = rr(1, sr), c1 = c0 + rr(2, 6); g.moveTo(x + Math.cos(ca) * c0, y + Math.sin(ca) * c0); g.lineTo(x + Math.cos(ca + rr(-0.4, 0.4)) * c1, y + Math.sin(ca + rr(-0.4, 0.4)) * c1); }
+    g.stroke();
+    I.cracks.push({ segs: segs, i: 0, t: 0 });
+  }
+  function drawCrack(g, segs, from, to) {
+    if (to <= from) return;
+    g.lineCap = "round"; g.lineJoin = "round";
+    // Layers: a dark edge just below the line (gives the crack depth), a wide blue glow, a pale body and a white core.
+    var layers = [
+      [1.2, 0, "rgba(20,50,90,.35)", 0.8],
+      [4, 3, "rgba(110,180,255,.16)", 0],
+      [1.8, 0.6, "rgba(185,225,255,.55)", 0],
+      [0.7, 0, "rgba(255,255,255,.95)", 0]
+    ];
+    layers.forEach(function (L) {
+      g.strokeStyle = L[2];
+      // Group by width so each layer is only a few strokes.
+      var groups = {};
+      for (var i = from; i < to; i++) { var s = segs[i], w = Math.max(0.5, s[4] * L[0] + L[1]); w = Math.round(w * 2) / 2; (groups[w] = groups[w] || []).push(s); }
+      for (var key in groups) {
+        g.lineWidth = +key; g.beginPath();
+        groups[key].forEach(function (s) { g.moveTo(s[0] + L[3], s[1] + L[3]); g.lineTo(s[2] + L[3], s[3] + L[3]); });
+        g.stroke();
+      }
+    });
+  }
+
+  /* ================= The frozen screen ================= */
+  function freeze(tx) {
+    if (state !== "idle") return;
+    var W = innerWidth, H = innerHeight;
+    var frost = makeCanvas(W, H, Math.min(DPR, 1.5)), crk = makeCanvas(W, H, DPR), gl = makeCanvas(W, H, Math.min(DPR, 1.5));
+    if (!frost._g || !crk._g || !gl._g) return;
+    state = "frozen"; owner = tx;
+    var root = document.createElement("div"); root.className = "kf-ice";
+    root.setAttribute("role", "button"); root.setAttribute("tabindex", "0");
+    root.setAttribute("aria-label", "The screen froze over. Tap three times to break the ice.");
+    var fog = document.createElement("div"); fog.className = "fog";
+    var hint = document.createElement("div"); hint.className = "hint";
+    hint.innerHTML = 'TAP TO BREAK THE ICE<span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>';
+    root.appendChild(fog); root.appendChild(frost); root.appendChild(crk); root.appendChild(gl); root.appendChild(hint);
+    ice = { root: root, frost: frost, crk: crk, gl: gl, hint: hint, W: W, H: H, g: 0, taps: 0, cracks: [], flares: [], chips: [] };
+    growFrost(ice);
+    document.body.appendChild(root);
+    root.addEventListener("pointerdown", iceTap);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (ice) root.classList.add("on"); }); });
+    try { root.focus({ preventScroll: true }); } catch (e) {}
+    try { windOn(); } catch (e) {}
+    addJob(iceFrame);
+  }
+  function iceFrame(dt) {
+    var I = ice; if (!I) return false;
+    I.g += dt;
+    // Frost keeps growing until every crystal is drawn.
+    if (I.si < I.segs.length) {
+      var end = I.si; while (end < I.segs.length && I.segs[end][5] <= I.g) end++;
+      drawFrost(I.frost._g, I.segs, I.si, end); I.si = end;
+    }
+    // Cracks run outward from each tap.
+    I.cracks.forEach(function (c) {
+      if (c.i >= c.segs.length) return; c.t += dt;
+      var e = c.i; while (e < c.segs.length && c.segs[e][5] <= c.t) e++;
+      drawCrack(I.crk._g, c.segs, c.i, e); c.i = e;
+    });
+    // Sparkles, flares at the ends of cracks and flying chips of ice.
+    var g = I.gl._g; g.clearRect(0, 0, I.W, I.H);
+    if (!quick) {
+      g.globalCompositeOperation = "lighter";
+      I.twinkles.forEach(function (s) {
+        if (s.t > I.g) return; s.ph += dt * s.sp;
+        var k = Math.pow(Math.max(0, Math.sin(s.ph)), 14); if (k > 0.03) star(g, s.x, s.y, s.r * (0.5 + k), k * 0.9);
+      });
+      var ct = I.cracks.length ? I.cracks[I.cracks.length - 1].t : 0;
+      for (var f = I.flares.length - 1; f >= 0; f--) {
+        var fl = I.flares[f]; if (fl.at > ct && fl.life === fl.max) continue;
+        fl.life -= dt; if (fl.life <= 0) { I.flares.splice(f, 1); continue; }
+        var q = fl.life / fl.max; star(g, fl.x, fl.y, fl.r * (0.6 + q), q);
+      }
+      g.globalCompositeOperation = "source-over";
+      for (var c = I.chips.length - 1; c >= 0; c--) {
+        var p = I.chips[c]; p.life -= dt; if (p.life <= 0) { I.chips.splice(c, 1); continue; }
+        p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        g.save(); g.globalAlpha = Math.min(1, p.life * 2.5); g.translate(p.x, p.y); g.rotate(p.rot);
+        g.fillStyle = "rgba(235,248,255,.95)"; g.beginPath(); g.moveTo(-p.s, -p.s * 0.4); g.lineTo(p.s, -p.s * 0.6); g.lineTo(p.s * 0.2, p.s * 0.7); g.closePath(); g.fill();
+        g.restore();
+      }
+    } else if (I.si >= I.segs.length && !I.dots) {
+      // Reduced motion: still sparkles, drawn once.
+      I.dots = true; I.twinkles.forEach(function (s, n) { if (n % 3 === 0) star(g, s.x, s.y, s.r * 0.8, 0.6); });
+    }
+  }
+  function iceTap(e) {
+    if (e.preventDefault) e.preventDefault();
+    var I = ice; if (state !== "frozen" || !I) return;
+    var x = clamp(e.clientX, 0, I.W), y = clamp(e.clientY, 0, I.H);
+    var lv = ++I.taps;
+    makeCrack(I, x, y, lv);
+    var pip = I.hint.querySelectorAll(".pips i")[lv - 1]; if (pip) pip.classList.add("on");
+    var pan = (x / I.W * 2 - 1) * 0.7;
+    try { crackSound(lv, pan); } catch (err) {}
+    shake(lv < 3 ? "kf-quake" : "kf-shake"); buzz(lv < 3 ? [18, 30, 40] : [40, 30, 90]);
+    if (!quick) for (var i = 0; i < 10 + lv * 6; i++) {
+      var a = rnd() * TAU, v = rr(120, 420 + lv * 80);
+      I.chips.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rr(60, 220), life: rr(0.4, 0.9), s: rr(1, 2.6 + lv * 0.4), rot: rnd() * TAU, vr: rr(-14, 14) });
+    }
+    if (lv >= 3) { state = "breaking"; setTimeout(function () { shatter(x, y); }, quick ? 60 : 170); }
+  }
+  function removeIce() {
+    if (!ice) return; var r = ice.root; ice = null;
+    if (r.parentNode) r.parentNode.removeChild(r);
+  }
+
+  /* ================= Shattering ================= */
+  function shatter(x, y) {
+    var I = ice; if (!I) return;
+    try { windOff(0.6); } catch (e) {}
+    try { shatterSound((x / I.W * 2 - 1) * 0.6); } catch (e) {}
+    buzz([30, 20, 70, 30, 140]);
+    if (quick) {
+      I.root.classList.add("melt");
+      setTimeout(function () { removeIce(); state = "open"; answer(owner); }, 500);
+      return;
+    }
+    var pieces = cutPieces(I, x, y), dust = [], W = I.W, H = I.H, t = 0;
+    // Ice dust: a burst of fine glitter thrown out from the break.
+    for (var i = 0; i < 160; i++) {
+      var a = rnd() * TAU, r0 = Math.sqrt(rnd()) * Math.max(W, H) * 0.6, v = rr(40, 260);
+      dust.push({ x: x + Math.cos(a) * r0, y: y + Math.sin(a) * r0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rr(20, 160), life: rr(0.6, 1.7), s: rr(0.6, 2), ph: rnd() * TAU, delay: r0 / 1800 });
+    }
+    var draw = function (g, dt) {
+      t += dt; var alive = 0;
+      for (var n = 0; n < pieces.length; n++) {
+        var p = pieces[n]; if (p.gone) continue; alive++;
+        var lt = t - p.delay;
+        if (lt > 0) {
+          p.vy += 2300 * dt; p.vx *= 1 - 0.4 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.flip += p.vf * dt;
+          p.a = lt < 0.75 ? 1 : Math.max(0, 1 - (lt - 0.75) / 0.6);
+          if (p.a <= 0 || p.y - p.h > H + 60) { p.gone = true; continue; }
+        }
+        // Pieces tumble toward you a little (they grow, and turn edge-on as they flip), then drop away.
+        var lift = lt > 0 ? 1 + p.z * Math.min(lt, 0.5) / 0.5 : 1, fx = lt > 0 ? Math.cos(p.flip) : 1;
+        g.globalAlpha = p.a;
+        g.setTransform(FX.c._s, 0, 0, FX.c._s, 0, 0);
+        g.translate(p.x, p.y); g.rotate(p.rot); g.scale(lift * (Math.abs(fx) < 0.08 ? 0.08 : fx), lift);
+        g.drawImage(p.img, -p.ox, -p.oy, p.w, p.h);
+      }
+      g.setTransform(FX.c._s, 0, 0, FX.c._s, 0, 0); g.globalAlpha = 1;
+      g.globalCompositeOperation = "lighter";
+      for (var d = 0; d < dust.length; d++) {
+        var q = dust[d]; if (t < q.delay || q.life <= 0) continue; alive++;
+        q.life -= dt; q.vx *= 1 - 1.8 * dt; q.vy = q.vy * (1 - 1.8 * dt) + 320 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.ph += dt * 9;
+        g.globalAlpha = clamp(q.life, 0, 1) * (0.55 + 0.45 * Math.sin(q.ph)); g.fillStyle = "#e8f6ff";
+        g.fillRect(q.x, q.y, q.s, q.s);
+      }
+      return alive > 0;
+    };
+    fxAdd(draw);
+    if (FX) draw(FX.g, 0); // first frame now, so the swap from frost to pieces is seamless
+    I.root.classList.add("broken");
+    shake("kf-shake");
+    setTimeout(removeIce, 420);
+    setTimeout(function () { state = "open"; answer(owner); }, 1700);
+  }
+  // Cut the frozen screen into pieces along rings and spokes around the last tap, like real broken ice.
+  // Neighbouring pieces share their edges, so the picture is whole until they start to fall.
+  function cutPieces(I, x, y) {
+    var W = I.W, H = I.H, out = [];
+    var maxD = Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) + 20;
+    var NA = 13 + Math.floor(rnd() * 4), angs = [], rads = [0, rr(18, 28)];
+    for (var i = 0; i < NA; i++) angs.push((i + rr(-0.3, 0.3)) * TAU / NA);
+    while (rads[rads.length - 1] < maxD) rads.push(rads[rads.length - 1] * rr(1.35, 1.65) + 14);
+    var V = [], M = [];
+    for (i = 0; i < NA; i++) {
+      V[i] = []; M[i] = [];
+      for (var k = 0; k < rads.length; k++) {
+        var aj = angs[i] + rr(-0.06, 0.06), rj = rads[k] * rr(0.92, 1.08);
+        V[i][k] = k ? [x + Math.cos(aj) * rj, y + Math.sin(aj) * rj] : [x, y];
+      }
+    }
+    for (i = 0; i < NA; i++) {
+      var ip = (i + 1) % NA, am = angs[i] + (((angs[ip] - angs[i]) % TAU + TAU) % TAU) / 2;
+      for (k = 1; k < rads.length; k++) { var rm = rads[k] * rr(0.9, 1.1); M[i][k] = [x + Math.cos(am + rr(-0.05, 0.05)) * rm, y + Math.sin(am + rr(-0.05, 0.05)) * rm]; }
+    }
+    var polys = [];
+    for (i = 0; i < NA; i++) {
+      var j = (i + 1) % NA;
+      polys.push([V[i][0], V[i][1], M[i][1], V[j][1]]);
+      for (k = 1; k < rads.length - 1; k++) {
+        var a = V[i][k], mi = M[i][k], b = V[j][k], c = V[j][k + 1], mo = M[i][k + 1], d = V[i][k + 1];
+        // Bigger pieces sometimes split in two, so sizes vary.
+        if (rads[k + 1] - rads[k] > 70 && rnd() < 0.6) { polys.push([a, mi, b, c]); polys.push([a, c, mo, d]); }
+        else polys.push([a, mi, b, c, mo, d]);
+      }
+    }
+    var sc = Math.min(DPR, 1.5), fs = I.frost._s, cs = I.crk._s;
+    polys.forEach(function (P) {
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      P.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+      if (x1 < 0 || y1 < 0 || x0 > W || y0 > H) return;
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+      var bw = x1 - x0, bh = y1 - y0; if (bw < 2 || bh < 2) return;
+      var pad = 2, cv = makeCanvas(bw + pad * 2, bh + pad * 2, sc), g = cv._g; if (!g) return;
+      g.translate(pad - x0, pad - y0);
+      function path() { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (var n = 1; n < P.length; n++) g.lineTo(P[n][0], P[n][1]); g.closePath(); }
+      g.save(); path(); g.clip();
+      g.fillStyle = "rgba(205,232,255,.14)"; g.fillRect(x0, y0, bw, bh);   // the body of the ice
+      g.drawImage(I.frost, x0 * fs, y0 * fs, bw * fs, bh * fs, x0, y0, bw, bh);
+      g.drawImage(I.crk, x0 * cs, y0 * cs, bw * cs, bh * cs, x0, y0, bw, bh);
+      // Thick edges: a soft bright rim inside the piece.
+      path(); g.lineWidth = 7; g.strokeStyle = "rgba(225,242,255,.13)"; g.stroke();
+      // A shine across some pieces.
+      if (rnd() < 0.55) {
+        var sh = g.createLinearGradient(x0, y0, x1, y1), sp = rr(0.25, 0.7);
+        sh.addColorStop(Math.max(0, sp - 0.12), "rgba(255,255,255,0)"); sh.addColorStop(sp, "rgba(255,255,255,.22)"); sh.addColorStop(Math.min(1, sp + 0.12), "rgba(255,255,255,0)");
+        g.fillStyle = sh; g.fillRect(x0, y0, bw, bh);
+      }
+      g.restore();
+      // Light catches the upper edges; the lower edges sit in shadow.
+      var lg = g.createLinearGradient(x0, y0, x1, y1);
+      lg.addColorStop(0, "rgba(255,255,255,.85)"); lg.addColorStop(0.5, "rgba(230,245,255,.25)"); lg.addColorStop(1, "rgba(110,160,220,.5)");
+      path(); g.lineWidth = 1.3; g.strokeStyle = lg; g.lineJoin = "round"; g.stroke();
+      var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = cx - x, dy = cy - y, dd = Math.hypot(dx, dy) || 1, v0 = rr(240, 680) * (1 - dd / maxD * 0.6);
+      out.push({
+        img: cv, w: bw + pad * 2, h: bh + pad * 2, ox: cx - x0 + pad, oy: cy - y0 + pad, x: cx, y: cy,
+        vx: dx / dd * v0 + rr(-40, 40), vy: dy / dd * v0 * 0.6 - rr(60, 280),
+        rot: 0, vr: rr(-5, 5), flip: 0, vf: rr(-7, 7), z: rr(0.08, 0.35), delay: dd / 1800, a: 1, gone: false
+      });
+    });
+    return out;
+  }
+
+  /* ================= The answer: knocks, then light ================= */
+  function answer(tx) {
+    if (busy || !tx) return; busy = true;
+    var cr = tx.querySelector(".cracks"), door = tx.querySelector(".door");
+    if (cr) { var r = cr.getBoundingClientRect(); if (r.bottom < 70 || r.top > innerHeight - 50) { try { cr.scrollIntoView({ block: "center", behavior: quick ? "auto" : "smooth" }); } catch (e) { cr.scrollIntoView(); } } }
+    [0, 0.44, 0.86].forEach(function (s) {
+      setTimeout(function () {
+        shake("kf-quake"); buzz(70);
+        if (door) { door.classList.remove("rap"); void door.offsetWidth; door.classList.add("rap"); }
+        if (cr) { cr.classList.remove("seep"); void cr.offsetWidth; cr.classList.add("seep"); }
+        if (door && !quick) dustFall(door);
+      }, s * 1000);
+    });
+    try { knockSound(0, true, -0.1); knockSound(0.44, true, 0.05); knockSound(0.86, true, 0); } catch (e) {}
+    setTimeout(function () { if (cr) light(cr); else busy = false; }, 1500);
+  }
+  // Each knock shakes a little dust loose from the door line.
+  function dustFall(door) {
+    var r = door.getBoundingClientRect(), motes = [];
+    for (var i = 0; i < 14; i++) motes.push({ x: rr(r.left, r.right), y: rr(r.top, r.bottom), vx: rr(-12, 12), vy: rr(10, 50), life: rr(0.6, 1.2), s: rr(0.8, 1.8) });
+    fxAdd(function (g, dt) {
+      var alive = 0; g.fillStyle = "#d9c9b0";
+      motes.forEach(function (m) {
+        if (m.life <= 0) return; alive++; m.life -= dt; m.vy += 90 * dt; m.x += m.vx * dt; m.y += m.vy * dt;
+        g.globalAlpha = clamp(m.life, 0, 1) * 0.7; g.fillRect(m.x, m.y, m.s, m.s);
+      });
+      return alive > 0;
+    });
+  }
+  // How bright the light behind the door is at time t (seconds). It bursts, wavers as something
+  // passes in front of it (smooth dips, never a strobe), goes still, then fades out.
+  function level(t, dur) {
+    if (quick) return t < 0.7 ? t / 0.7 * 0.8 : t < dur - 1.2 ? 0.8 : 0.8 * Math.max(0, (dur - t) / 1.2);
+    var a = t < 0.09 ? t / 0.09 * 1.3 : t < 0.5 ? 1.3 - (t - 0.09) / 0.41 * 0.4 : 0.9;
+    var dips = [[0.75, 0.1, 0.7], [1.15, 0.07, 0.5], [1.6, 0.16, 0.8], [2.2, 0.09, 0.55], [2.6, 0.12, 0.4]];
+    for (var i = 0; i < dips.length; i++) { var z = (t - dips[i][0]) / dips[i][1]; a *= 1 - dips[i][2] * Math.exp(-z * z); }
+    var still = clamp((t - 2.9) / 0.6, 0, 1);
+    a += (1 - still) * 0.035 * (Math.sin(t * 57) + Math.sin(t * 83 + 1));
+    var fade = dur - 1.3; if (t > fade) a *= Math.max(0, 1 - (t - fade) / 1.3);
+    return Math.max(0, a);
+  }
+  function light(cr) {
+    var dur = quick ? 3.4 : 4.9, t = 0, n = Math.ceil(dur * 60), lv = new Float32Array(n);
+    for (var i = 0; i < n; i++) lv[i] = Math.min(1, level(i / 60, dur) * 0.85);
+    try { roarSound(lv, dur); } catch (e) {}
+    shake("kf-shake"); buzz([90, 40, 160, 60, 60]);
+    cr.classList.add("glow");
+    // Beams: each crack in the door lets through its own shaft of light.
+    var beams = [];
+    for (i = 0; i < 26; i++) beams.push({ u: rnd(), side: rnd() < 0.62 ? -1 : 1, spread: rr(-1, 1), len: rr(0.4, 1.05), w: rr(12, 80), ph: rnd() * TAU, sp: rr(0.6, 1.6), base: rr(0.35, 1) });
+    var motes = [];
+    for (i = 0; i < 70; i++) motes.push({ u: rr(-0.15, 1.15), dy: rr(-220, 220), vx: rr(-6, 6), vy: rr(-8, 4), ph: rnd() * TAU, s: rr(0.8, 2.4) });
+    fxAdd(function (g, dt) {
+      t += dt;
+      if (t >= dur) { cr.classList.remove("glow"); cr.style.removeProperty("--i"); busy = false; return false; }
+      var L = level(t, dur); cr.style.setProperty("--i", L.toFixed(3));
+      if (L < 0.01) return true;
+      var r = cr.getBoundingClientRect(), x0 = r.left, w = Math.max(20, r.width), y = r.top + r.height / 2, W = FX.W, H = FX.H;
+      // The lamp behind the door drifts left and right, so the beams swing like real light through gaps.
+      var src = quick ? 0.5 : 0.5 + 0.35 * Math.sin(t * 0.9) + 0.12 * Math.sin(t * 2.3 + 1);
+      g.globalCompositeOperation = "lighter";
+      var wash = g.createRadialGradient(x0 + w * src, y, 0, x0 + w * src, y, Math.max(W, H) * 0.8);
+      wash.addColorStop(0, "rgba(255,170,80," + (0.18 * L).toFixed(3) + ")"); wash.addColorStop(1, "rgba(255,120,40,0)");
+      g.fillStyle = wash; g.fillRect(0, 0, W, H);
+      beams.forEach(function (b) {
+        var ox = x0 + b.u * w, tilt = (b.u - src) * 0.9 + b.spread * 0.25, len = H * b.len * (0.7 + 0.3 * Math.min(L, 1));
+        var ux = Math.sin(tilt), uy = b.side * Math.cos(tilt), px = -uy, py = ux;
+        var ex = ox + ux * len, ey = y + uy * len, ww = b.w * (0.6 + 0.6 * Math.min(L, 1)) / 2;
+        var k = L * b.base * (quick ? 0.8 : 0.55 + 0.45 * Math.sin(t * b.sp * 3 + b.ph));
+        if (k < 0.02) return;
+        var gr = g.createLinearGradient(ox, y, ex, ey);
+        gr.addColorStop(0, "rgba(255,236,190," + (0.5 * k).toFixed(3) + ")");
+        gr.addColorStop(0.25, "rgba(255,190,100," + (0.2 * k).toFixed(3) + ")");
+        gr.addColorStop(1, "rgba(255,120,40,0)");
+        g.fillStyle = gr; g.beginPath();
+        g.moveTo(ox - px * 1.5, y - py * 1.5); g.lineTo(ox + px * 1.5, y + py * 1.5); g.lineTo(ex + px * ww, ey + py * ww); g.lineTo(ex - px * ww, ey - py * ww);
+        g.closePath(); g.fill();
+      });
+      // Bloom: a glow hugging the line, and a hot white slit right through it.
+      g.save(); g.translate(x0 + w / 2, y); g.scale(1, 0.22);
+      var bl = g.createRadialGradient(0, 0, 0, 0, 0, w * 0.8);
+      bl.addColorStop(0, "rgba(255,245,215," + (0.7 * Math.min(L, 1.2)).toFixed(3) + ")"); bl.addColorStop(0.4, "rgba(255,170,70," + (0.3 * L).toFixed(3) + ")"); bl.addColorStop(1, "rgba(255,120,40,0)");
+      g.fillStyle = bl; g.fillRect(-w, -w, w * 2, w * 2); g.restore();
+      var slit = g.createLinearGradient(x0, 0, x0 + w, 0);
+      slit.addColorStop(0, "rgba(255,240,210,0)"); slit.addColorStop(0.5, "rgba(255,250,235," + (0.45 * Math.min(L, 1)).toFixed(3) + ")"); slit.addColorStop(1, "rgba(255,240,210,0)");
+      g.fillStyle = slit; g.fillRect(x0, y - 1.2, w, 2.4);
+      // Dust floating in the beams, brightest near the door.
+      g.fillStyle = "#ffe2b0";
+      motes.forEach(function (m) {
+        m.ph += dt * 1.7; m.u += m.vx * dt / w; m.dy += (m.vy + Math.sin(m.ph) * 6) * dt;
+        if (m.dy < -240) m.dy = 220; if (m.dy > 240) m.dy = -220;
+        var a = L * (1 - Math.abs(m.dy) / 250) * (0.5 + 0.5 * Math.sin(m.ph * 1.3));
+        if (a < 0.03) return; g.globalAlpha = Math.min(1, a); g.fillRect(x0 + m.u * w, y + m.dy, m.s, m.s);
+      });
+      return true;
+    });
+    if (!FX) { cr.classList.remove("glow"); busy = false; }
+  }
+
+  /* ================= Wiring ================= */
+  // Open the sound channel during the visitor's own TUNE IN tap (phones only allow sound after a tap).
+  Array.prototype.forEach.call(posts, function (tx) {
+    var art = tx.closest("article"), btn = art && art.querySelector(".tunebtn");
+    if (btn) btn.addEventListener("click", function () { try { au(); } catch (e) {} });
+    if (window.MutationObserver) new MutationObserver(function () {
+      if (tx.classList.contains("typed") && state === "idle") setTimeout(function () { freeze(tx); }, 700);
+    }).observe(tx, { attributes: true, attributeFilter: ["class"] });
+  });
+  // After the ice is gone: three quick taps on the door line knock again.
+  function doorTap(door) {
+    if (state !== "open" || busy) return;
+    var tx = door.closest(".tx"); if (!tx) return;
+    try { knockSound(0, false, 0); } catch (e) {}
+    shake("kf-quake"); buzz(25);
+    door.classList.remove("rap"); void door.offsetWidth; door.classList.add("rap");
+    var now = Date.now(); if (now - (tx._kfLast || 0) > 1400) tx._kfTaps = 0; tx._kfLast = now;
+    tx._kfTaps = (tx._kfTaps || 0) + 1;
+    if (tx._kfTaps >= 3) { tx._kfTaps = 0; setTimeout(function () { answer(tx); }, 450); }
+  }
+  document.addEventListener("click", function (e) {
+    var d = e.target.closest ? e.target.closest(SEL + ".typed .door") : null;
+    if (d && !e.target.closest(".cx")) doorTap(d);
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
+    if (state === "frozen" && ice) {
+      e.preventDefault();
+      var r = owner.getBoundingClientRect();
+      iceTap({ clientX: clamp(r.left + r.width / 2 + rr(-40, 40), 10, innerWidth - 10), clientY: clamp(r.top + r.height / 2 + rr(-30, 30), 10, innerHeight - 10) });
+      return;
+    }
+    var d = e.target && e.target.closest ? e.target.closest(SEL + ".typed .door") : null;
+    if (d && e.target === d) { e.preventDefault(); doorTap(d); }
+  });
 })();
 </script>
 </body>
