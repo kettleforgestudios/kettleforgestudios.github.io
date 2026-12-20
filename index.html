@@ -243,6 +243,9 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
   @media (min-width: 1100px) and (max-width: 1240px) {
     .gallery li { flex-basis: calc((100% - 2 * 18px) / 3); }
   }
+  /* Hidden easter egg in the footer: a tiny UFO that links to /unsealed/ */
+  .ufo { display: inline-block; padding: 8px 6px; margin: -8px 0; color: var(--dim); opacity: .3; vertical-align: middle; transition: opacity .3s, color .3s, filter .3s; }
+  .ufo:hover, .ufo:focus-visible { opacity: 1; color: #c8ff4a; filter: drop-shadow(0 0 4px #c8ff4a); }
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
 </head>
@@ -396,7 +399,7 @@ h2, h3 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; let
   <footer>
     <p>Contact: <a href="mailto:support@kettleforgestudios.com">support@kettleforgestudios.com</a></p>
     <p><a href="/about/">About &amp; Press</a> · <a href="/signal/">Signal log</a> · <a href="https://github.com/kettleforgestudios">github.com/kettleforgestudios</a></p>
-    <p>&copy; 2026 Kettle Forge Studios</p>
+    <p>&copy; 2026 Kettle Forge Studios <a class="ufo" href="/unsealed/" aria-label="Unsealed" title="?"><svg viewBox="0 0 24 14" width="20" height="12" aria-hidden="true"><ellipse cx="12" cy="5" rx="4" ry="4" fill="currentColor" opacity=".6"/><ellipse cx="12" cy="8" rx="11" ry="3.2" fill="currentColor"/></svg></a></p>
     <p>Kernelcade is not affiliated with or endorsed by any video game console maker.</p>
   </footer>
 </main>
