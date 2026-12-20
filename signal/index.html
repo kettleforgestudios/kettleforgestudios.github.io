@@ -191,7 +191,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:300% 300%;mask-size:300% 300%;
   transition:opacity 1s ease-out,-webkit-mask-size 2.8s cubic-bezier(.25,.6,.3,1),mask-size 2.8s cubic-bezier(.25,.6,.3,1)}
 .kf-ice.on .fog{opacity:1;-webkit-mask-size:100% 100%;mask-size:100% 100%}
-.kf-ice.broken .fog{opacity:0;transition:opacity .35s ease-out}
+.kf-ice.broken .fog{display:none}
 .kf-ice.broken canvas,.kf-ice.broken .hint{visibility:hidden}
 .kf-ice.melt{opacity:0;transition:opacity .45s ease}
 .kf-ice .hint{position:absolute;left:0;right:0;bottom:calc(13% + env(safe-area-inset-bottom,0px));text-align:center;
@@ -1366,7 +1366,8 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     fxAdd(draw);
     if (FX) draw(FX.g, 0); // first frame now, so the swap from frost to pieces is seamless
     I.root.classList.add("broken");
-    shake("kf-shake");
+    I.root.classList.remove("kf-shake", "kf-quake");
+    var mn = document.querySelector("main"); if (mn && !quick) { mn.classList.remove("kf-shake", "kf-quake"); void mn.offsetWidth; mn.classList.add("kf-shake"); }
     setTimeout(removeIce, 420);
     setTimeout(function () { state = "open"; answer(owner); }, 1700);
   }
