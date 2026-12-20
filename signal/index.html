@@ -201,6 +201,7 @@ body.term main{position:relative;z-index:2;padding-top:58px}
 .kf-ice .pips{display:block;margin-top:10px;letter-spacing:0;padding:0}
 .kf-ice .pips i{display:inline-block;width:8px;height:8px;margin:0 6px;border:1px solid rgba(235,247,255,.9);transform:rotate(45deg);transition:background .15s,box-shadow .15s}
 .kf-ice .pips i.on{background:#f0f8ff;box-shadow:0 0 10px #9fd4ff}
+body.term{overflow-x:clip}  /* the shake must never add a sideways scrollbar */
 .kf-fx{position:fixed;inset:0;width:100%;height:100%;z-index:49;pointer-events:none}
 .kf-shake{animation:kfShake .42s cubic-bezier(.36,.07,.19,.97)}
 .kf-quake{animation:kfShake .22s cubic-bezier(.36,.07,.19,.97)}
@@ -1072,38 +1073,44 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
   /* ================= Frost ================= */
   var ice = null, state = "idle", owner = null, busy = false;
   // Frost strokes come in a few weights: [width, opacity]. Stems are thickest, tiny barbs thinnest.
-  var LOOK = [[1.5, 0.62], [1.0, 0.45], [1.0, 0.5], [0.7, 0.35], [0.7, 0.38], [0.5, 0.26], [1.2, 0.5]];
+  var LOOK = [[1.3, 0.6], [0.9, 0.45], [0.9, 0.5], [0.65, 0.36], [0.6, 0.38], [0.45, 0.28], [1.2, 0.5]];
   function growFrost(I) {
     var W = I.W, H = I.H, segs = [], cx = W / 2, cy = H / 2;
     var speed = quick ? 1e9 : Math.max(W, H) * 0.42;   // how fast frost creeps inward (px per second)
     var C = 0.44;                                       // the clear middle, as a share of the screen
     function inMiddle(x, y) { var dx = (x - cx) / (W / 2), dy = (y - cy) / (H / 2); return dx * dx + dy * dy < C * C; }
     function edgeDist(x, y) { return Math.max(0, Math.min(x, y, W - x, H - y)); }
-    // One fern frond: a stem that wanders inward with feathery side branches, and barbs on those.
+    // One fern frond, like frost on a window: a stem that curls gently inward with
+    // feathery side branches in pairs, and tiny barbs on those.
     function frond(x, y, ang, len, depth, t0, budget) {
-      var step = depth ? 3.2 : 5, n = Math.max(2, Math.floor(len / step)), side = rnd() < 0.5 ? 1 : -1, d = 0, lim = C * rr(0.85, 1.2);
+      var step = depth === 0 ? 4 : depth === 1 ? 3 : 2.4, n = Math.max(2, Math.floor(len / step)), d = 0, side = 1;
+      var curl = rr(-0.035, 0.035), lim = C * rr(0.9, 1.2);
       for (var i = 0; i < n; i++) {
-        ang += rr(-0.12, 0.12) * (depth ? 1.5 : 1);
+        ang += curl + rr(-0.08, 0.08) * (depth ? 1.4 : 1);
         var nx = x + Math.cos(ang) * step, ny = y + Math.sin(ang) * step;
-        if (depth === 0) { var dx = (nx - cx) / (W / 2), dy = (ny - cy) / (H / 2); if (dx * dx + dy * dy < lim * lim) break; }
+        var dx = (nx - cx) / (W / 2), dy = (ny - cy) / (H / 2); if (dx * dx + dy * dy < lim * lim) break;
         var f = 1 - i / n;
         segs.push([x, y, nx, ny, depth * 2 + (f > 0.5 ? 0 : 1), t0 + d / speed]);
         d += step;
-        if (depth < 2 && i > 1 && budget.n > 0 && rnd() < (depth ? 0.55 : 0.42)) {
-          budget.n--; side = -side;
-          frond(nx, ny, ang + side * rr(0.85, 1.15), len * (depth ? 0.32 : 0.36) * f * rr(0.6, 1.1), depth + 1, t0 + d / speed, budget);
+        if (depth === 0 && i % 2 === 1 && budget.n > 0) {
+          // A pair of side branches, one on each side, shorter toward the tip.
+          for (var sd = -1; sd <= 1; sd += 2) if (rnd() < 0.8) {
+            budget.n--; frond(nx, ny, ang + sd * rr(0.9, 1.15), len * 0.3 * f * rr(0.6, 1.1), 1, t0 + d / speed, budget);
+          }
+        } else if (depth === 1 && i > 0 && rnd() < 0.45) {
+          side = -side; frond(nx, ny, ang + side * rr(0.9, 1.1), len * 0.4 * f * rr(0.6, 1), 2, t0 + d / speed, budget);
         }
         x = nx; y = ny;
       }
     }
-    // Seeds all along the edges, a little thicker in the corners.
-    var per = 2 * (W + H), count = Math.round(clamp(per / 58, 24, 64));
+    // Seeds all along the edges.
+    var per = 2 * (W + H), count = Math.round(clamp(per / 52, 26, 70)), m = Math.min(W, H);
     for (var s = 0; s < count; s++) {
       var u = (s + rnd() * 0.8) / count * per, x, y;
       if (u < W) { x = u; y = -2; } else if (u < W + H) { x = W + 2; y = u - W; } else if (u < 2 * W + H) { x = 2 * W + H - u; y = H + 2; } else { x = -2; y = per - u; }
-      var toC = Math.atan2(cy - y, cx - x) + rr(-0.6, 0.6);
-      var reach = Math.hypot(cx - x, cy - y) * rr(0.5, 1);
-      frond(x, y, toC, reach, 0, rr(0, 0.35), { n: 40 });
+      var toC = Math.atan2(cy - y, cx - x) + rr(-0.7, 0.7);
+      var reach = Math.min(Math.hypot(cx - x, cy - y) * rr(0.35, 0.75), m * rr(0.22, 0.45));
+      frond(x, y, toC, reach, 0, rr(0, 0.4), { n: 30 });
     }
     // A scatter of six-armed frost stars in the frosted band.
     for (var k = 0; k < 22; k++) {
@@ -1158,19 +1165,20 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     function run(x0, y0, ang, len, w, depth, d0) {
       var px = x0, py = y0, d = 0, pts = [[px, py, 0]];
       while (d < len) {
-        var st = rr(7, 16); ang += rr(-0.32, 0.32);
+        // Ice breaks in fairly straight runs with sharp little kinks, not in wiggles.
+        var st = rr(9, 22); ang += rnd() < 0.2 ? rr(-0.45, 0.45) : rr(-0.1, 0.1);
         var nx = px + Math.cos(ang) * st, ny = py + Math.sin(ang) * st, f = 1 - d / len;
-        segs.push([px, py, nx, ny, Math.max(0.5, w * (0.35 + 0.65 * f)), (d0 + d) / speed]);
+        segs.push([px, py, nx, ny, Math.max(0.5, w * (0.35 + 0.65 * f)), (d0 + d) / speed, d0 + d]);
         d += st; pts.push([nx, ny, d]);
-        if (depth < 2 && rnd() < 0.13) run(nx, ny, ang + (rnd() < 0.5 ? -1 : 1) * rr(0.35, 0.95), (len - d) * rr(0.35, 0.6), w * 0.6, depth + 1, d0 + d);
+        if (depth < 2 && rnd() < 0.08) run(nx, ny, ang + (rnd() < 0.5 ? -1 : 1) * rr(0.3, 0.8), (len - d) * rr(0.35, 0.6), w * 0.6, depth + 1, d0 + d);
         if (depth === 0 && rnd() < 0.05) I.flares.push({ x: nx, y: ny, life: 0.7, max: 0.7, r: rr(5, 9), at: (d0 + d) / speed });
         px = nx; py = ny;
       }
       I.flares.push({ x: px, y: py, life: 0.6, max: 0.6, r: rr(3, 7), at: (d0 + d) / speed });
       return pts;
     }
-    var n = 4 + lv * 3, a0 = rnd() * TAU;
-    for (var i = 0; i < n; i++) spokes.push(run(x, y, a0 + i * TAU / n + rr(-0.25, 0.25), R * rr(0.55, 1.1), 1.4 + lv * 0.55, 0, 0));
+    var n = 3 + lv * 2, a0 = rnd() * TAU;
+    for (var i = 0; i < n; i++) spokes.push(run(x, y, a0 + i * TAU / n + rr(-0.3, 0.3), R * rr(0.55, 1.1), 1.2 + lv * 0.45, 0, 0));
     // Rings join neighbouring cracks, like a real impact in ice.
     function at(pts, r) { for (var j = 1; j < pts.length; j++) if (pts[j][2] >= r) return pts[j]; return null; }
     for (var k = 1; k <= lv; k++) {
@@ -1181,7 +1189,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
         var steps = 3, lx = p[0], ly = p[1], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), nx = -dy / (len || 1), ny = dx / (len || 1);
         for (var m = 1; m <= steps; m++) {
           var j = m < steps ? rr(-0.18, 0.18) * len : 0, tx = p[0] + dx * m / steps + nx * j, ty = p[1] + dy * m / steps + ny * j;
-          segs.push([lx, ly, tx, ty, 0.9 + lv * 0.25, (rad + len * m / steps) / speed]);
+          segs.push([lx, ly, tx, ty, 0.9 + lv * 0.25, (rad + len * m / steps) / speed, rad]);
           lx = tx; ly = ty;
         }
       }
@@ -1201,7 +1209,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     g.lineCap = "round"; g.lineJoin = "round";
     // Layers: a dark edge just below the line (gives the crack depth), a wide blue glow, a pale body and a white core.
     var layers = [
-      [1.2, 0, "rgba(20,50,90,.35)", 0.8],
+      [1.1, 0, "rgba(10,30,60,.2)", 0.8],
       [4, 3, "rgba(110,180,255,.16)", 0],
       [1.8, 0.6, "rgba(185,225,255,.55)", 0],
       [0.7, 0, "rgba(255,255,255,.95)", 0]
@@ -1210,7 +1218,10 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
       g.strokeStyle = L[2];
       // Group by width so each layer is only a few strokes.
       var groups = {};
-      for (var i = from; i < to; i++) { var s = segs[i], w = Math.max(0.5, s[4] * L[0] + L[1]); w = Math.round(w * 2) / 2; (groups[w] = groups[w] || []).push(s); }
+      for (var i = from; i < to; i++) {
+        var s = segs[i]; if (L[3] && s[6] < 22) continue;   // no dark edge right at the tap, where cracks pile up
+        var w = Math.max(0.5, s[4] * L[0] + L[1]); w = Math.round(w * 2) / 2; (groups[w] = groups[w] || []).push(s);
+      }
       for (var key in groups) {
         g.lineWidth = +key; g.beginPath();
         groups[key].forEach(function (s) { g.moveTo(s[0] + L[3], s[1] + L[3]); g.lineTo(s[2] + L[3], s[3] + L[3]); });
@@ -1473,7 +1484,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     cr.classList.add("glow");
     // Beams: each crack in the door lets through its own shaft of light.
     var beams = [];
-    for (i = 0; i < 26; i++) beams.push({ u: rnd(), side: rnd() < 0.62 ? -1 : 1, spread: rr(-1, 1), len: rr(0.4, 1.05), w: rr(12, 80), ph: rnd() * TAU, sp: rr(0.6, 1.6), base: rr(0.35, 1) });
+    for (i = 0; i < 30; i++) beams.push({ u: rnd(), side: rnd() < 0.62 ? -1 : 1, spread: rr(-1, 1), len: rr(0.4, 1.05), w: rr(12, 80), ph: rnd() * TAU, sp: rr(0.6, 1.6), base: rr(0.35, 1) });
     var motes = [];
     for (i = 0; i < 70; i++) motes.push({ u: rr(-0.15, 1.15), dy: rr(-220, 220), vx: rr(-6, 6), vy: rr(-8, 4), ph: rnd() * TAU, s: rr(0.8, 2.4) });
     fxAdd(function (g, dt) {
@@ -1486,7 +1497,7 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
       var src = quick ? 0.5 : 0.5 + 0.35 * Math.sin(t * 0.9) + 0.12 * Math.sin(t * 2.3 + 1);
       g.globalCompositeOperation = "lighter";
       var wash = g.createRadialGradient(x0 + w * src, y, 0, x0 + w * src, y, Math.max(W, H) * 0.8);
-      wash.addColorStop(0, "rgba(255,170,80," + (0.18 * L).toFixed(3) + ")"); wash.addColorStop(1, "rgba(255,120,40,0)");
+      wash.addColorStop(0, "rgba(255,170,80," + (0.22 * L).toFixed(3) + ")"); wash.addColorStop(1, "rgba(255,120,40,0)");
       g.fillStyle = wash; g.fillRect(0, 0, W, H);
       beams.forEach(function (b) {
         var ox = x0 + b.u * w, tilt = (b.u - src) * 0.9 + b.spread * 0.25, len = H * b.len * (0.7 + 0.3 * Math.min(L, 1));
@@ -1494,12 +1505,19 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
         var ex = ox + ux * len, ey = y + uy * len, ww = b.w * (0.6 + 0.6 * Math.min(L, 1)) / 2;
         var k = L * b.base * (quick ? 0.8 : 0.55 + 0.45 * Math.sin(t * b.sp * 3 + b.ph));
         if (k < 0.02) return;
+        // Each beam is drawn twice: a wide soft shaft, then a narrower bright core.
         var gr = g.createLinearGradient(ox, y, ex, ey);
-        gr.addColorStop(0, "rgba(255,236,190," + (0.5 * k).toFixed(3) + ")");
-        gr.addColorStop(0.25, "rgba(255,190,100," + (0.2 * k).toFixed(3) + ")");
+        gr.addColorStop(0, "rgba(255,236,190," + (0.6 * k).toFixed(3) + ")");
+        gr.addColorStop(0.3, "rgba(255,190,100," + (0.24 * k).toFixed(3) + ")");
         gr.addColorStop(1, "rgba(255,120,40,0)");
         g.fillStyle = gr; g.beginPath();
-        g.moveTo(ox - px * 1.5, y - py * 1.5); g.lineTo(ox + px * 1.5, y + py * 1.5); g.lineTo(ex + px * ww, ey + py * ww); g.lineTo(ex - px * ww, ey - py * ww);
+        g.moveTo(ox - px * 2, y - py * 2); g.lineTo(ox + px * 2, y + py * 2); g.lineTo(ex + px * ww, ey + py * ww); g.lineTo(ex - px * ww, ey - py * ww);
+        g.closePath(); g.fill();
+        var cl = 0.6, cxe = ox + ux * len * cl, cye = y + uy * len * cl, cw = ww * 0.3 * cl;
+        var gc = g.createLinearGradient(ox, y, cxe, cye);
+        gc.addColorStop(0, "rgba(255,248,225," + (0.45 * k).toFixed(3) + ")"); gc.addColorStop(1, "rgba(255,200,120,0)");
+        g.fillStyle = gc; g.beginPath();
+        g.moveTo(ox - px, y - py); g.lineTo(ox + px, y + py); g.lineTo(cxe + px * cw, cye + py * cw); g.lineTo(cxe - px * cw, cye - py * cw);
         g.closePath(); g.fill();
       });
       // Bloom: a glow hugging the line, and a hot white slit right through it.
