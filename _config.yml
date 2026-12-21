@@ -1,0 +1,9 @@
+# GitHub Pages (Jekyll) settings for kettleforgestudios.com.
+#
+# Files listed under "exclude" stay in this repository but are NOT published on the website.
+# Keep internal notes and tools here so they never show up at a public address.
+# (The repository itself is public, so these files can still be read on GitHub.)
+exclude:
+  - ROADMAP.md
+  - tools/
+  - README.md

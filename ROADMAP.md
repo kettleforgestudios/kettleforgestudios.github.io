@@ -10,7 +10,7 @@ Status: `[x]` done, `[ ]` to do. Items are in priority order within each section
 - [x] **Don't promise a tester program yet.** The site said "Closed testing" for Kernelcade, but
       there is no Google Play developer account or tester list yet. Changed the label to
       "In development" (still "Coming to Google Play").
-- [ ] **Show the Kernelcade 2.5D effect.** The page describes pop-out depth in words only (its
+- [x] **Show the Kernelcade 2.5D effect.** The page describes pop-out depth in words only (its
       images are the logo, icon and wordmark). Add a looping GIF or short video of a game
       tilting into layers near the top.
 - [x] **Desktop player controls hint.** On a computer the on-screen controls are hidden and the
