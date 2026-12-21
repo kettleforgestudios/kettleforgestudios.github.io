@@ -98,7 +98,10 @@ let audio = null, queue = null, qRead = 0, qWrite = 0;
 const QUEUE = 16384;                      // stereo frames (about a third of a second)
 function queued() { return (qWrite - qRead + QUEUE) % QUEUE; }
 function startSound() {
-  if (audio || soundButton.dataset.muted === 'yes') return;
+  if (soundButton.dataset.muted === 'yes') return;
+  // Safari and other WebKit browsers can leave the sound paused ("suspended") even after a tap,
+  // or pause it again when the tab goes to the background. Each tap tries to wake it back up.
+  if (audio) { if (audio.state === 'suspended') audio.resume().catch(() => {}); return; }
   try {
     audio = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
   } catch (e) {
@@ -119,6 +122,7 @@ function startSound() {
     }
   };
   node.connect(audio.destination);
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
   soundButton.textContent = 'Sound on';
   soundButton.setAttribute('aria-pressed', 'true');
 }

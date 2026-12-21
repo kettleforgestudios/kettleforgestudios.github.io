@@ -17,7 +17,7 @@
 // It is registered with scope "/play", so it never touches the rest of the site.
 
 // Bump this when the list below changes; old caches are deleted on activate.
-const CACHE = 'kernelcade-play-v12';
+const CACHE = 'kernelcade-play-v13';
 
 // Everything the player needs to boot with no network.
 const SHELL = [
@@ -79,12 +79,14 @@ self.addEventListener('activate', (event) => {
 });
 
 // Which cache entry a request should use. Visits to /play, /play.html or
-// /play?anything all share the single "/play" page entry.
+// /play?anything all share the single "/play" page entry; the NES and Pocket 32
+// players (/play-nes, /play-p32) each get their own entry the same way.
 function cacheKeyFor(request) {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return null;
   if (request.mode === 'navigate') {
     if (url.pathname === '/play-nes' || url.pathname === '/play-nes.html') return '/play-nes';
+    if (url.pathname === '/play-p32' || url.pathname === '/play-p32.html') return '/play-p32';
     return (url.pathname === '/play' || url.pathname === '/play.html') ? '/play' : null;
   }
   return SHELL.includes(url.pathname) ? url.pathname : null;
