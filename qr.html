@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://kettleforgestudios.com/qr">
 <title>QR Code Generator — Kettle Forge Kitchen</title>
 <meta name="description" content="Free, ad-free, 100% offline QR code generator for URLs, text, and Wi-Fi networks by Kettle Forge Studios.">
 <meta property="og:type" content="website">
@@ -67,12 +68,11 @@
   .err { color: #ff7b7b; font-size: 14px; margin-top: 10px; text-align: center; }
   footer { margin-top: 28px; text-align: center; color: var(--dim); font-size: 13px; }
   footer a { color: var(--gold); }
-@font-face{font-family:"Bebas Neue";src:url("/assets/fonts/bebas-neue.woff2") format("woff2");font-display:swap}
-/* Headings: Bebas Neue (OFL, /assets/fonts/bebas-neue-OFL.txt) */
+/* Headings: Bebas Neue (OFL, /assets/fonts/bebas-neue-OFL.txt); the font itself is loaded by site.css */
 h1{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spacing:.04em;font-size:40px}
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 <style>.kf-card .card-body .tabs{margin-top:2px}</style>
 </head>
 <body class="tex-6">
@@ -93,17 +93,17 @@ h1{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spacing:
       <p class="blurb">Links, text or Wi-Fi logins. Everything is generated on your device.</p>
     </div>
     <div class="card-body">
-    <div class="tabs">
-      <button class="tab active" id="tabText">URL / Text</button>
-      <button class="tab" id="tabWifi">Wi-Fi Network</button>
+    <div class="tabs" role="tablist" aria-label="What to encode">
+      <button type="button" class="tab active" id="tabText" role="tab" aria-selected="true" aria-controls="paneText">URL / Text</button>
+      <button type="button" class="tab" id="tabWifi" role="tab" aria-selected="false" aria-controls="paneWifi" tabindex="-1">Wi-Fi Network</button>
     </div>
 
-    <div id="paneText">
+    <div id="paneText" role="tabpanel" aria-labelledby="tabText">
       <label for="txt">Website URL or text</label>
       <textarea id="txt" placeholder="https://kettleforgestudios.com">https://kettleforgestudios.com</textarea>
     </div>
 
-    <div id="paneWifi" style="display:none;">
+    <div id="paneWifi" role="tabpanel" aria-labelledby="tabWifi" style="display:none;">
       <label for="ssid">Wi-Fi Network Name (SSID)</label>
       <input id="ssid" placeholder="MyHomeWiFi">
       <label for="wpass">Password</label>
@@ -136,8 +136,8 @@ h1{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spacing:
     </div>
 
     <div class="preview">
-      <canvas id="cv"></canvas>
-      <p class="err" id="err"></p>
+      <canvas id="cv" role="img" aria-label="Your QR code"></canvas>
+      <p class="err" id="err" role="alert"></p>
     </div>
 
     <div class="row">
@@ -147,7 +147,7 @@ h1{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spacing:
     </div>
   </section>
 
-  <section class="kf-card" id="privacy" style="margin-top:20px">
+  <section class="kf-card" id="privacy">
     <div class="card-head"><h2>Privacy</h2></div>
     <div class="card-body">
       <p>This QR Code Generator runs entirely in your browser. What you type, including links, text, Wi-Fi names and passwords, is never sent to us or anyone else, and it isn't saved: it's gone when you close the page. PNG and SVG downloads are made on your device. There are no ads, no account and no cookies.</p>
@@ -304,8 +304,27 @@ function render() {
     if (qr.m[r][c] === 2) ctx.fillRect((c + 4) * scale, (r + 4) * scale, scale, scale);
 }
 
-$("tabText").onclick = () => { mode = "text"; $("tabText").classList.add("active"); $("tabWifi").classList.remove("active"); $("paneText").style.display = ""; $("paneWifi").style.display = "none"; render(); };
-$("tabWifi").onclick = () => { mode = "wifi"; $("tabWifi").classList.add("active"); $("tabText").classList.remove("active"); $("paneWifi").style.display = ""; $("paneText").style.display = "none"; render(); };
+function showTab(next) {
+  mode = next;
+  const text = next === "text";
+  for (const [tab, on] of [[$("tabText"), text], [$("tabWifi"), !text]]) {
+    tab.classList.toggle("active", on);
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    tab.tabIndex = on ? 0 : -1;
+  }
+  $("paneText").style.display = text ? "" : "none";
+  $("paneWifi").style.display = text ? "none" : "";
+  render();
+}
+$("tabText").onclick = () => showTab("text");
+$("tabWifi").onclick = () => showTab("wifi");
+// Left and right arrow keys move between the two tabs, as screen reader users expect.
+for (const id of ["tabText", "tabWifi"]) $(id).addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  const next = mode === "text" ? "wifi" : "text";
+  showTab(next); $(next === "text" ? "tabText" : "tabWifi").focus();
+});
 ["txt", "ssid", "wpass", "wsec", "fg", "bg", "sz"].forEach(id => $(id).addEventListener("input", render));
 
 $("dlPng").onclick = () => {
@@ -323,7 +342,9 @@ $("dlSvg").onclick = () => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cells} ${cells}" shape-rendering="crispEdges">${rects}</svg>`;
   const a = document.createElement("a");
   a.download = mode === "wifi" ? "wifi-qr.svg" : "qr-code.svg";
-  a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); a.click();
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  a.href = url; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000); // free the file's memory once the download has started
 };
 render();
 </script>

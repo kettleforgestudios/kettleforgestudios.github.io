@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://kettleforgestudios.com/play-nes">
+<meta name="description" content="Play Fields of Silk, a free NES line-drawing game by Kettle Forge Studios, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kettle Forge Studios">
+<meta property="og:title" content="Fields of Silk — Kettle Forge Studios">
+<meta property="og:description" content="Play Fields of Silk, a free NES line-drawing game by Kettle Forge Studios, right in your browser.">
+<meta property="og:url" content="https://kettleforgestudios.com/play-nes">
+<meta property="og:image" content="https://kettleforgestudios.com/assets/brand/og-card-3.png">
 <title>Fields of Silk — Kettle Forge Studios</title>
 <meta name="theme-color" content="#14090a">
 <link rel="icon" href="/kernelcade-icon.png">
@@ -10,7 +18,7 @@
   :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #14090a; color: #fff1dc; }
   * { box-sizing: border-box; }
   body { margin: 0; }
-  header, footer { padding: 10px max(16px, env(safe-area-inset-left)); }
+  header, footer { padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid #543027; }
   h1 { font-size: 1.05rem; margin: 0; }
   a { color: #ffd476; }
@@ -88,6 +96,7 @@
   <span class="keys-help">Arrows move · X anchors silk · Hold Z to reel in · Enter pauses<br></span>
   <a href="/assets/play/fields-of-silk.nes" download>Download 8-Bit ROM</a>
   · <a href="/assets/play/jsnes-license.txt">JSNES license</a>
+  <br><span class="affil">Not affiliated with, endorsed by or sponsored by Nintendo. System names only say which game files the game is made for.</span>
 </footer>
 <script src="/assets/play/jsnes-3.0.0.min.js" defer></script>
 <script src="/assets/play/fields-of-silk-web.js" defer></script>

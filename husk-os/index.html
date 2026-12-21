@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://kettleforgestudios.com/husk-os/">
 <title>Husk OS | Kettle Forge Studios</title>
 <meta name="description" content="Husk OS is a free ESP32-S3 operating system project from Kettle Forge Labs.">
 <meta property="og:type" content="website">
@@ -22,18 +23,13 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:820px;margin:auto;padding:36px 22px 64px}a{color:var(--gold)}header{margin-bottom:44px}nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 h1{font-size:clamp(38px,8vw,64px);line-height:1.1;margin:18px 0}h2{font-size:23px;margin:0 0 12px}p{margin:0 0 15px}
-.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-size:13px;font-weight:700}
-.lead{font-size:21px;color:var(--dim)}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:25px;margin:18px 0}
-.status{display:inline-block;background:var(--gold);color:var(--bg);border-radius:30px;padding:4px 12px;font-weight:700;font-size:13px;margin-bottom:12px}
 ul{padding-left:22px}li{margin-bottom:8px}footer{color:var(--dim);font-size:14px;margin-top:44px}
-.title-row{display:flex;align-items:center;gap:16px}.title-row img{width:64px;height:64px;flex:none}.title-row h1{margin:12px 0}.h2-row{display:flex;align-items:center;gap:12px;margin:0 0 12px}.h2-row img{width:40px;height:40px;flex:none}.h2-row h2{margin:0}
-@font-face{font-family:"Bebas Neue";src:url("/assets/fonts/bebas-neue.woff2") format("woff2");font-display:swap}
-/* Headings: Bebas Neue (OFL, /assets/fonts/bebas-neue-OFL.txt) */
+/* Headings: Bebas Neue (OFL, /assets/fonts/bebas-neue-OFL.txt); the font itself is loaded by site.css */
 h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spacing:.04em}h1{font-size:clamp(52px,11vw,84px)}h2{font-size:30px}
-.kc-ring{box-shadow:0 0 0 2px rgba(255,201,51,.75),0 8px 18px rgba(0,0,0,.55)}.page-head .head-icon.kc-ring{border-radius:22%}
+.page-head .head-icon.kc-ring{border-radius:22%}
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 <script type="module" src="/assets/vendor/esp-web-tools-10.5.2/install-button.js"></script>
 <style>
 #flash esp-web-install-button { --esp-tools-button-color:var(--gold); --esp-tools-button-text-color:var(--bg); }
@@ -44,6 +40,7 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
 #flash-any .check { display:flex; align-items:center; gap:10px; font-weight:400; }
 #flash-any .check input { width:18px; height:18px; accent-color:var(--gold); }
 #flash-any .note { color:var(--dim); font-size:14px; margin:6px 0 0; }
+.flash-other { color:var(--dim); font-size:14px; margin:14px 0 0; }
 #flash-any button { font:inherit; font-weight:700; color:var(--bg); background:var(--gold); border:0; border-radius:10px; padding:11px 20px; margin:18px 0 0; cursor:pointer; }
 #flash-any button:disabled { opacity:.5; cursor:default; }
 #flash-any .result { margin:16px 0 0; }
@@ -88,7 +85,7 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
       <span slot="not-allowed">Open this page over HTTPS to flash over USB.</span>
     </esp-web-install-button>
     <noscript><p>Enable JavaScript to flash over USB, or use <a href="#downloads">the ZIP download</a>.</p></noscript>
-    <p class="note" style="color:var(--dim);font-size:14px;margin:14px 0 0">Have a different firmware file? Use <a href="#flash-any">Flash any .bin</a> below.</p>
+    <p class="note flash-other">Have a different firmware file? Use <a href="#flash-any">Flash any .bin</a> below.</p>
   </div>
 </section>
 

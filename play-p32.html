@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://kettleforgestudios.com/play-p32">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kettle Forge Studios">
+<meta property="og:title" content="Seedbound — Kettle Forge Studios">
+<meta property="og:description" content="Play Seedbound, a free Game Boy Advance platformer by Kettle Forge Studios, right in your browser.">
+<meta property="og:url" content="https://kettleforgestudios.com/play-p32">
+<meta property="og:image" content="https://kettleforgestudios.com/assets/brand/og-card-3.png">
 <title>Seedbound — Kettle Forge Studios</title>
-<meta name="description" content="Play Seedbound, a free Pocket 32 platformer by Kettle Forge Studios, right in your browser.">
+<meta name="description" content="Play Seedbound, a free Game Boy Advance platformer by Kettle Forge Studios, right in your browser.">
 <meta name="theme-color" content="#14090a">
 <link rel="icon" href="/kernelcade-icon.png">
 <style>
   :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #14090a; color: #fff1dc; }
   * { box-sizing: border-box; }
   body { margin: 0; }
-  header, footer { padding: 10px max(16px, env(safe-area-inset-left)); }
+  header, footer { padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid #543027; }
   h1 { font-size: 1.05rem; margin: 0; }
   a { color: #ffd476; }
@@ -92,7 +99,7 @@
       <button type="button" data-input="DOWN" aria-label="Down">▼</button>
     </div>
     <div class="face">
-      <button type="button" data-input="B" aria-label="B, plant a seed">B</button>
+      <button type="button" data-input="B" aria-label="B, hold to heat Kip up and pop">B</button>
       <button type="button" data-input="A" aria-label="A, jump">A</button>
     </div>
   </div>
@@ -105,10 +112,11 @@
   </div>
 </main>
 <footer>
-  <span class="keys-help">Arrows run · X jumps · Z plants a seed · S sprints · A looks ahead · Enter starts and pauses · Shift is Select<br></span>
+  <span class="keys-help">Arrows run · X jumps · hold Z to heat Kip up and pop · S sprints · A looks ahead · Enter starts and pauses · Shift is Select<br></span>
   <span class="keys-help">Gamepads work too.<br></span>
   <a href="/assets/play/seedbound.gba" download>Download Pocket 32 ROM</a>
   · <a href="/assets/play/pocket32-license.txt">Player licenses</a>
+  <br><span class="affil">Not affiliated with, endorsed by or sponsored by Nintendo. System names only say which game files the game is made for.</span>
 </footer>
 <script src="/assets/play/pocket32.js" defer></script>
 <script src="/assets/play/seedbound-web.js" defer></script>
