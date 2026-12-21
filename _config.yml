@@ -5,5 +5,5 @@
 # (The repository itself is public, so these files can still be read on GitHub.)
 exclude:
   - ROADMAP.md
-  - tools/
+  - tools
   - README.md
