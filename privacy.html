@@ -4,48 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — Kernelcade | Kettle Forge Studios</title>
-<meta name="description" content="Privacy Policy for Kernelcade by Kettle Forge Studios. No analytics, tracking, or personal data collection.">
+<meta name="description" content="Privacy Policy for Kernelcade by Kettle Forge Studios: what stays on your phone, what goes online only when you turn it on, and how to delete your data.">
 <meta name="theme-color" content="#14090A">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="canonical" href="https://kettleforgestudios.com/privacy">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kettle Forge Studios">
+<meta property="og:title" content="Kernelcade Privacy Policy">
+<meta property="og:description" content="What Kernelcade keeps on your phone, what it sends only when you turn it on, and how to delete your data.">
+<meta property="og:url" content="https://kettleforgestudios.com/privacy">
+<meta property="og:image" content="https://kettleforgestudios.com/kernelcade-icon.png">
+<link rel="icon" type="image/png" href="/favicon.png">
 <style>
-  :root {
-    --bg: #14090A; --surface: #241113; --line: #3a1c1f;
-    --red: #DC141E; --gold: #FFC933; --text: #FFF7EC; --dim: #C99B9B;
-  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body {
-    background: var(--bg); color: var(--text);
-    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 48px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 16px; padding: 28px 24px;
-  }
-  h1 {
-    margin: 0 0 6px; font-size: clamp(26px, 5vw, 34px);
-    color: var(--gold); line-height: 1.15;
-  }
-  .meta { color: var(--dim); font-size: 14px; margin: 0 0 22px; }
-  h2 { margin: 24px 0 8px; font-size: 19px; color: var(--text); }
-  p { margin: 0 0 12px; color: var(--dim); }
+  body { background: var(--bg, #14090A); color: var(--text, #FFF7EC);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px max(22px, env(safe-area-inset-right)) 48px max(22px, env(safe-area-inset-left)); }
+  p, li { color: var(--dim); }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
   strong { color: var(--text); }
   code { color: var(--gold); font-size: 0.92em; }
   a { color: var(--gold); }
-  footer {
-    margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line);
-    color: var(--dim); font-size: 14px; text-align: center;
-  }
-  footer p { margin: 4px 0; }
-@font-face{font-family:"Bebas Neue";src:url("/assets/fonts/bebas-neue.woff2") format("woff2");font-display:swap}
-/* Headings: Bebas Neue (OFL, /assets/fonts/bebas-neue-OFL.txt) */
-h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spacing:.04em}h1{font-size:44px}h2{font-size:28px}
-.kc-ring{box-shadow:0 0 0 2px rgba(255,201,51,.75),0 8px 18px rgba(0,0,0,.55)}
 </style>
 <link rel="stylesheet" href="/assets/bg/textures.css">
-<link rel="stylesheet" href="/assets/site.css?v=2">
-<style>.kf-card .card-body h2{color:var(--gold);font-size:24px;margin:20px 0 6px}.kf-card .card-body h2:first-child{margin-top:0}</style>
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<style>
+  .kf-card .card-body h2 { font-family: "Bebas Neue", system-ui, sans-serif; font-weight: 400; letter-spacing: .04em;
+    color: var(--gold); font-size: 24px; margin: 20px 0 6px; }
+  .kf-card .card-body h2:first-child { margin-top: 0; }
+  .kf-card .card-head .blurb { font-style: normal; }
+</style>
 </head>
 <body class="tex-6">
 <script src="/assets/bg/textures.js"></script>
@@ -56,73 +45,130 @@ h1,h2{font-family:"Bebas Neue",system-ui,sans-serif;font-weight:400;letter-spaci
     <h1>Privacy Policy</h1>
     <span class="kicker">Kernelcade</span>
     <hr class="rule">
-    <p class="tagline">Kettle Forge Studios · Last updated: November 23, 2026</p>
+    <p class="tagline">Kettle Forge Studios · Last updated: December 21, 2026</p>
   </header>
 
   <article class="kf-card">
     <div class="card-head">
       <div class="title-tags"><h2>The short version</h2> <span class="state now">No tracking</span></div>
-      <p class="blurb" style="font-style:normal">
-      Kernelcade is developed by <strong>Kettle Forge Studios</strong>. Your privacy matters to us:
-      Kernelcade does <strong>not</strong> collect, store, sell, or share personal information,
-      usage analytics, crash telemetry, or advertising identifiers.
-    </p>
+      <p class="blurb">
+        Kernelcade is made by <strong>Kettle Forge Studios</strong>. It has no accounts, no ads, no analytics,
+        no crash reporting and no advertising ID. Your games, saves and settings stay on your phone.
+        Kernelcade only goes online for things you turn on yourself, and each one is described below.
+      </p>
     </div>
     <div class="card-body">
-    <h2>1. Files &amp; On-Device Storage</h2>
+    <h2>1. Your games, saves and settings</h2>
     <p>
-      Kernelcade accesses only the folders and files you explicitly select using Android’s
-      Storage Access Framework (such as your game library folder, saves, save states, custom covers,
-      and shader packs). All game files, battery saves, save states, and settings remain stored
-      locally on your device.
+      Kernelcade opens only the folders and files you pick with Android’s file picker (the Storage Access
+      Framework), such as your game folder, saves, save states, covers and shader packs. It doesn’t ask for
+      Android’s storage permission and can’t see anything you haven’t picked. Battery saves, save states,
+      covers, settings and button mapping are kept on your phone, either in the app’s own storage or in the
+      folders you chose.
     </p>
 
-    <h2>2. Local Wi-Fi Multiplayer</h2>
+    <h2>2. Android backup</h2>
     <p>
-      When you host or join a 2-player Wi-Fi session, Kernelcade communicates directly with the
-      other device over your local Wi-Fi network (LAN) only. No gameplay or network traffic is
-      sent to Kettle Forge Studios or any external server.
+      If Android backup is turned on for your phone, Android copies your battery saves and Kernelcade’s
+      settings to your Google account so they come back when you reinstall or switch phones. When you move to
+      a new phone with a cable or Android’s transfer tool, save states and covers are copied too. This is
+      Android’s own backup, stored with Google under your account; Kettle Forge Studios never receives it.
+      You can turn it off in your phone’s Settings under Google and Backup.
     </p>
 
-    <h2>3. Optional Auto Box Art (Off by Default)</h2>
+    <h2>3. Two-player Wi-Fi</h2>
     <p>
-      If you choose to enable <strong>Auto box art</strong> in Settings, Kernelcade sends HTTPS
-      requests containing game titles to the libretro-thumbnails collection, hosted on GitHub
-      (<code>raw.githubusercontent.com</code>) and at <code>thumbnails.libretro.com</code>, solely to
-      download cover artwork to your device. When this option is off (the default), Kernelcade makes no
-      external internet requests for artwork.
+      When you host or join a two-player session, Kernelcade finds and talks to the other phone directly
+      over your local Wi-Fi network. Nothing from the session goes to Kettle Forge Studios or to any server
+      on the internet.
     </p>
 
-    <h2>4. In-App Purchases</h2>
+    <h2>4. KernelLink (watch companion)</h2>
     <p>
-      Optional paid features are processed directly by Google Play Billing. Kettle Forge Studios
-      does not receive or store your payment card or billing details.
+      If you install the Kernelcade watch app, your phone and watch talk over Google’s Wearable Data Layer,
+      which uses Bluetooth or Wi-Fi between your own two devices. The phone sends the watch the numbers you
+      choose to show (such as health, lives or score), small map pictures and button commands. Per-game
+      stats for the watch are kept on your phone. None of this is sent to Kettle Forge Studios.
     </p>
 
-    <h2>5. Children’s Privacy</h2>
+    <h2>5. Auto box art (off unless you turn it on)</h2>
     <p>
-      Because Kernelcade does not collect personal data from any user, we do not knowingly collect
-      personal information from children.
+      If you turn on <strong>Auto box art</strong> in Settings, Kernelcade asks the free libretro-thumbnails
+      collection for cover pictures. Those requests go over HTTPS to <code>raw.githubusercontent.com</code>
+      (GitHub) and <code>thumbnails.libretro.com</code> and contain the game’s title. Like any website, those
+      servers see your IP address when the request arrives. Covers are saved on your phone. With the setting
+      off, which is how Kernelcade starts, no artwork requests are made.
     </p>
 
-    <h2>6. This Website</h2>
+    <h2>6. Games from Google Drive (where available)</h2>
     <p>
-      kettleforgestudios.com uses Cloudflare Web Analytics to count visits. It does not use cookies,
-      does not track you across sites and does not build a profile of you; we only see totals such as
-      page views, referring sites, countries and device types. The Kernelcade app itself does not use it.
+      Some versions of Kernelcade let you add games from Google Drive. If you use it, you sign in with Google
+      and pick the files yourself. Kernelcade asks only for Google’s <code>drive.file</code> permission, which
+      lets it open the files you picked and nothing else in your Drive. Picked games are downloaded into the
+      app’s private storage so they can run. You can remove this access at any time in your Google Account
+      under Security, Third-party apps and services.
     </p>
 
-    <h2>7. Changes &amp; Contact</h2>
+    <h2>7. The 2.5D unlock and other purchases</h2>
     <p>
-      If we update this policy in the future, the updated version will be posted on this page with
-      a new “Last updated” date. For questions about this policy or Kernelcade, email
+      Paid features, such as the one-time 2.5D unlock, are bought through Google Play Billing. Google handles
+      the payment. Kettle Forge Studios never sees or stores your card or billing details; we only learn
+      from Google Play that your copy is unlocked.
+    </p>
+
+    <h2>8. Android permissions</h2>
+    <p>The phone app asks Android for:</p>
+    <ul>
+      <li><strong>Internet</strong> and <strong>network state</strong>, for the optional features above and two-player Wi-Fi.</li>
+      <li><strong>Wi-Fi state</strong> and <strong>Wi-Fi multicast</strong>, so two phones on the same Wi-Fi can find each other.</li>
+    </ul>
+    <p>
+      The watch app also asks for <strong>vibration</strong>. Kernelcade does not ask for your location,
+      camera, microphone, contacts or phone storage.
+    </p>
+
+    <h2>9. Deleting your data</h2>
+    <p>Because your data lives on your phone, you delete it there:</p>
+    <ul>
+      <li>To delete everything Kernelcade keeps in its own storage (saves, save states, covers, settings), go to
+        Android Settings, Apps, Kernelcade, Storage and tap <strong>Clear storage</strong>, or uninstall the app.</li>
+      <li>Files in folders you picked, such as your game folder, are yours. Delete them with your file manager.</li>
+      <li>To delete the Android backup copy, remove it from your Google account’s backups (Google Drive,
+        Storage, Backups, or Settings, Google, Backup on your phone).</li>
+      <li>To remove Google Drive access, see section 6.</li>
+    </ul>
+    <p>
+      Kettle Forge Studios keeps no account or personal data about you, so there is nothing on our side to delete.
+      If you’ve emailed us, you can ask us to delete those emails.
+    </p>
+
+    <h2>10. Children</h2>
+    <p>
+      Kernelcade doesn’t collect personal information from anyone, so it doesn’t knowingly collect it from children.
+    </p>
+
+    <h2>11. This website</h2>
+    <p>
+      kettleforgestudios.com is hosted on GitHub Pages and served through Cloudflare. Like any web host,
+      GitHub and Cloudflare may log technical details such as your IP address and browser to deliver and
+      protect the site. We use Cloudflare Web Analytics to count visits; it uses no cookies and doesn’t track
+      you across sites, and we only see totals such as page views, countries and device types. The browser
+      games on this site keep their saves in your browser’s own storage, on your device. The Unsealed page
+      loads its fonts from Google Fonts, so Google sees your IP address when you open that page. The
+      Kernelcade app itself uses none of this.
+    </p>
+
+    <h2>12. Changes and contact</h2>
+    <p>
+      If this policy changes, the new version will be posted here with a new “Last updated” date. For
+      questions, support or deletion requests, email
       <a href="mailto:support@kettleforgestudios.com">support@kettleforgestudios.com</a>.
     </p>
     </div>
   </article>
 
   <footer class="kf-footer">
-    <p><a href="/">&larr; Back to Kettle Forge Studios</a></p>
+    <p><a href="/kernelcade/">&larr; Back to Kernelcade</a> · <a href="/">Kettle Forge Studios</a></p>
     <p>Contact: <a href="mailto:support@kettleforgestudios.com">support@kettleforgestudios.com</a></p>
     <p>&copy; 2026 Kettle Forge Studios</p>
   </footer>
