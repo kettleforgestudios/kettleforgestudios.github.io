@@ -125,6 +125,12 @@ input[type=search]{width:100%;font:16px Archivo,sans-serif;padding:10px 12px;bor
 .toon{margin:14px 0 18px;max-width:860px}
 .toon video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:2px solid var(--line);border-radius:14px}
 .toon video:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.toon-box{position:relative}
+.toon-play{all:unset;position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;border-radius:14px}
+.toon-play span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#b3202a;border:3px solid #fff;box-shadow:0 2px 14px #0009}
+.toon-play svg{width:32px;height:32px;margin-left:5px;fill:#fff}
+.toon-play:hover span{background:#d02a35}
+.toon-play:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .toon figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 /* shapes */
 .shape{cursor:pointer}
@@ -484,7 +490,7 @@ function renderStories(){
  $('#storyCards').innerHTML=STORIES.map((s,i)=>`<a class="card" href="#story-${s.id}" style="text-decoration:none;color:inherit">${scene(s.panels[s.cover][0],100+i)}<div><span class="kicker">${esc(s.when)}</span><h3>${esc(s.title)}</h3><p>${esc(s.teaser)}</p></div></a>`).join('')}
 function renderStory(id){const i=STORIES.findIndex(x=>x.id===id);if(i<0)return false;const s=STORIES[i],nxt=STORIES[(i+1)%STORIES.length];
  $('#reader').innerHTML=`<div class="folder" style="margin-top:34px"><span class="stamp" style="float:right;font-size:15px">UNSEALED</span><span class="kicker">${esc(s.when)}</span><h1>${esc(s.title)}</h1><p style="margin-top:0">${esc(s.where)}</p>
- ${s.video?`<figure class="toon"><video controls playsinline preload="none" width="1280" height="720" poster="${s.video.poster}" src="${s.video.src}" aria-label="Cartoon of the case: ${esc(s.title)}. The captions match the comic panels below."></video><figcaption>Cartoon, ${s.video.secs} seconds, with sound. An artist's take, not real footage.</figcaption></figure>`:''}
+ ${s.video?`<figure class="toon"><div class="toon-box"><video playsinline preload="none" width="1280" height="720" poster="${s.video.poster}" src="${s.video.src}" aria-label="Cartoon of the case: ${esc(s.title)}. The captions match the comic panels below."></video><button class="toon-play" aria-label="Play the cartoon"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span></button></div><figcaption>Cartoon, ${s.video.secs} seconds, with sound. An artist's take, not real footage.</figcaption></figure>`:''}
  <div class="strip" id="strip" tabindex="0" aria-label="Comic panels">${s.panels.map((p,i)=>`<figure class="pnl" style="margin:0">${scene(p[0],200+i)}<p><span class="n">${i+1}</span>${esc(p[1])}</p></figure>`).join('')}</div>
  <div class="strip-nav"><button class="btn ghost" id="prev" aria-label="Previous panel">&larr;</button><button class="btn ghost" id="next" aria-label="Next panel">&rarr;</button><span class="note">Swipe or use the arrows</span></div>
  ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
@@ -492,6 +498,7 @@ function renderStory(id){const i=STORIES.findIndex(x=>x.id===id);if(i<0)return f
  <h3>From the file</h3>
  <div class="facts"><div><span>File</span>${esc(s.file)}</div><div><span>What it is</span>${esc(s.kind)}</div><div><span>From</span>${esc(s.agency)}</div><div><span>Released</span>${esc(s.drop)}</div></div>
  <p style="display:flex;gap:8px;flex-wrap:wrap">${s.loc!=null?'<a class="btn" href="#map" id="seeMap">See it on the map</a>':''}<a class="btn ghost" href="#story-${nxt.id}">Next case: ${esc(nxt.title)}</a></p></div>`;
+ const play=$('#reader .toon-play');if(play)play.onclick=()=>{const v=$('#reader video');v.controls=true;play.remove();v.focus();v.play().catch(()=>{})};
  const strip=$('#strip');const step=d=>{const w=strip.querySelector('.pnl').getBoundingClientRect().width+14;strip.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
  $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
  strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
