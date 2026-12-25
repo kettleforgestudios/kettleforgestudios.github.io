@@ -96,13 +96,13 @@ input[type=search]{width:100%;font:16px Archivo,sans-serif;padding:10px 12px;bor
 /* stories */
 .cod{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;background:#1d1a14;color:#f3e9cf;border-radius:16px;padding:18px;margin-bottom:24px}
 @media(max-width:760px){.cod{grid-template-columns:minmax(0,1fr)}}
-.cod svg{width:100%;height:auto;border-radius:10px;display:block}
+.cod svg,.cod img{width:100%;height:auto;border-radius:10px;display:block}
 .cod .btn{background:var(--red);border-color:var(--red);color:#fff}
 .kicker{font-weight:700;color:var(--red);font-size:14px}
 .cod .kicker{color:var(--glow)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column}
-.card svg{display:block;width:100%;height:auto}
+.card svg,.card img{display:block;width:100%;height:auto}
 .card div{padding:12px 14px 16px}
 .card h3{margin:0 0 4px}
 .card p{margin:0;color:var(--mute);font-size:14px}
@@ -112,7 +112,7 @@ input[type=search]{width:100%;font:16px Archivo,sans-serif;padding:10px 12px;bor
 .folder:before{content:"CASE FILE";position:absolute;top:-30px;left:-2px;background:var(--card);border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:4px 16px;font:14px "Special Elite",monospace}
 .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
 .pnl{flex:0 0 min(86%,420px);scroll-snap-align:start;background:#fff;border:3px solid #111;border-radius:6px;overflow:hidden;color:#111}
-.pnl svg{display:block;width:100%;height:auto;border-bottom:3px solid #111}
+.pnl svg,.pnl img{display:block;width:100%;height:auto;border-bottom:3px solid #111}
 .pnl p{margin:0;padding:10px 12px;font:700 16px/1.35 "Comic Neue",cursive}
 .pnl .n{display:inline-block;background:#111;color:#fff;border-radius:4px;padding:0 6px;margin-right:6px;font-size:13px}
 .strip-nav{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
@@ -337,12 +337,13 @@ const STORIES=[
   ]},
  {id:'d276',cover:1,shape:null,loc:null,title:'The smoke object',when:'2026, per the memo',where:'A sensitive national security site',file:'DOW-UAP-D276',kind:'AARO memorandum for record',agency:'Department of War',drop:'Dec 11, 2026',note:'The memo describes a 2026 incident. The release list gives the incident date as 7/18/05.',
   video:{src:'/unsealed/video/smoke-object.mp4',poster:'/unsealed/video/smoke-object-poster.jpg',secs:26},
+  thumb:'/unsealed/art/smoke-object-card.jpg',
   teaser:'Two federal workers describe a silent, smoke-like shape gliding above the ground.',
   panels:[
-   [{sky:'night',g:'desk',label:'MEMO FOR RECORD'},'Two federal workers sit down with AARO, the Pentagon\'s UAP office, to describe what they saw at a sensitive national security site.'],
-   [{sky:'dusk',g:'fence',o:[{t:'smoke',x:150,y:150}]},'They describe a "self-contained, smoke-like object" floating about four feet above the ground.'],
-   [{sky:'dusk',g:'fence',o:[{t:'smoke',x:240,y:150,trail:1}]},'It travels about 200 to 300 feet at a steady speed, then disappears.'],
-   [{sky:'dusk',g:'fence',p:[{x:90,s:1},{x:230,s:-1}],q:1},'Both say it was silent, with no engine, exhaust or heat they could see. AARO says the case deserves more investigation.']
+   [{img:'/unsealed/art/smoke-object-1.jpg'},'Two federal workers sit down with AARO, the Pentagon\'s UAP office, to describe what they saw at a sensitive national security site.'],
+   [{img:'/unsealed/art/smoke-object-2.jpg'},'They describe a "self-contained, smoke-like object" floating about four feet above the ground.'],
+   [{img:'/unsealed/art/smoke-object-3.jpg'},'It travels about 200 to 300 feet at a steady speed, then disappears.'],
+   [{img:'/unsealed/art/smoke-object-4.jpg'},'Both say it was silent, with no engine, exhaust or heat they could see. AARO says the case deserves more investigation.']
   ]}
 ];
 const $=s=>document.querySelector(s);
@@ -373,6 +374,8 @@ function obj(o){let t='';const s=o.s||1;
  if(o.t==='smoke')t+=`<g transform="translate(${o.x} ${o.y}) scale(${s})" fill="#cfd3d8" stroke="#111" stroke-width="2"><circle cx="-14" cy="0" r="14"/><circle cx="6" cy="-8" r="17"/><circle cx="20" cy="4" r="12"/><path d="M-24 8 h50" stroke="none"/></g>`;
  if(o.t==='tictac')t+=`<g transform="translate(${o.x} ${o.y}) scale(${s})"><rect x="-26" y="-9" width="52" height="18" rx="9" fill="#fff" stroke="#111" stroke-width="2"/><path d="M-16 -4 h26" stroke="#cfe3ff" stroke-width="3" stroke-linecap="round"/></g>`;
  return t}
+// Real art (a still from the story's cartoon) when there is one, else the drawn scene.
+function art(src,sp,seed){return src?`<img src="${src}" width="960" height="660" alt="" loading="lazy" decoding="async">`:scene(sp,seed)}
 function scene(sp,seed){
  const W=320,H=220;let s='';
  const skies={night:['#081530','#27406e'],day:['#78c8ff','#d9f2ff'],dusk:['#3b2e6e','#ff9a63']};
@@ -486,12 +489,12 @@ function trays(){
 function codPick(){const d=new Date();const n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return STORIES[((n%STORIES.length)+STORIES.length)%STORIES.length]}
 function renderStories(){
  const c=codPick();
- $('#cod').innerHTML=`<div>${scene(c.panels[c.cover][0],7)}</div><div><span class="kicker">Case of the day</span><h2>${esc(c.title)}</h2><p>${esc(c.when)}. ${esc(c.where)}.</p><p>${esc(c.teaser)}</p><a class="btn" href="#story-${c.id}">Open the case file</a></div>`;
- $('#storyCards').innerHTML=STORIES.map((s,i)=>`<a class="card" href="#story-${s.id}" style="text-decoration:none;color:inherit">${scene(s.panels[s.cover][0],100+i)}<div><span class="kicker">${esc(s.when)}</span><h3>${esc(s.title)}</h3><p>${esc(s.teaser)}</p></div></a>`).join('')}
+ $('#cod').innerHTML=`<div>${art(c.thumb,c.panels[c.cover][0],7)}</div><div><span class="kicker">Case of the day</span><h2>${esc(c.title)}</h2><p>${esc(c.when)}. ${esc(c.where)}.</p><p>${esc(c.teaser)}</p><a class="btn" href="#story-${c.id}">Open the case file</a></div>`;
+ $('#storyCards').innerHTML=STORIES.map((s,i)=>`<a class="card" href="#story-${s.id}" style="text-decoration:none;color:inherit">${art(s.thumb,s.panels[s.cover][0],100+i)}<div><span class="kicker">${esc(s.when)}</span><h3>${esc(s.title)}</h3><p>${esc(s.teaser)}</p></div></a>`).join('')}
 function renderStory(id){const i=STORIES.findIndex(x=>x.id===id);if(i<0)return false;const s=STORIES[i],nxt=STORIES[(i+1)%STORIES.length];
  $('#reader').innerHTML=`<div class="folder" style="margin-top:34px"><span class="stamp" style="float:right;font-size:15px">UNSEALED</span><span class="kicker">${esc(s.when)}</span><h1>${esc(s.title)}</h1><p style="margin-top:0">${esc(s.where)}</p>
  ${s.video?`<figure class="toon"><div class="toon-box"><video playsinline preload="none" width="1280" height="720" poster="${s.video.poster}" src="${s.video.src}" aria-label="Cartoon of the case: ${esc(s.title)}. The captions match the comic panels below."></video><button class="toon-play" aria-label="Play the cartoon"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span></button></div><figcaption>Cartoon, ${s.video.secs} seconds, with sound. An artist's take, not real footage.</figcaption></figure>`:''}
- <div class="strip" id="strip" tabindex="0" aria-label="Comic panels">${s.panels.map((p,i)=>`<figure class="pnl" style="margin:0">${scene(p[0],200+i)}<p><span class="n">${i+1}</span>${esc(p[1])}</p></figure>`).join('')}</div>
+ <div class="strip" id="strip" tabindex="0" aria-label="Comic panels">${s.panels.map((p,i)=>`<figure class="pnl" style="margin:0">${art(p[0].img,p[0],200+i)}<p><span class="n">${i+1}</span>${esc(p[1])}</p></figure>`).join('')}</div>
  <div class="strip-nav"><button class="btn ghost" id="prev" aria-label="Previous panel">&larr;</button><button class="btn ghost" id="next" aria-label="Next panel">&rarr;</button><span class="note">Swipe or use the arrows</span></div>
  ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
  <p class="artnote">Artist's take on the written report. ${s.video?'The cartoon and these pictures are not real footage, photos, video stills or official images.':'These pictures are not photos, video stills or official images.'}</p>
