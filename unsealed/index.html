@@ -497,7 +497,7 @@ function renderStory(id){const i=STORIES.findIndex(x=>x.id===id);if(i<0)return f
  <div class="strip" id="strip" tabindex="0" aria-label="Comic panels">${s.panels.map((p,i)=>`<figure class="pnl" style="margin:0">${art(p[0].img,p[0],200+i)}<p><span class="n">${i+1}</span>${esc(p[1])}</p></figure>`).join('')}</div>
  <div class="strip-nav"><button class="btn ghost" id="prev" aria-label="Previous panel">&larr;</button><button class="btn ghost" id="next" aria-label="Next panel">&rarr;</button><span class="note">Swipe or use the arrows</span></div>
  ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
- <p class="artnote">Artist's take on the written report. ${s.video?'The cartoon and these pictures are not real footage, photos, video stills or official images.':'These pictures are not photos, video stills or official images.'}</p>
+ <p class="artnote">Artist's take on the written report. ${s.video?'The cartoon and the pictures from it are not real footage, photos or official images.':'These pictures are not photos, video stills or official images.'}</p>
  <h3>From the file</h3>
  <div class="facts"><div><span>File</span>${esc(s.file)}</div><div><span>What it is</span>${esc(s.kind)}</div><div><span>From</span>${esc(s.agency)}</div><div><span>Released</span>${esc(s.drop)}</div></div>
  <p style="display:flex;gap:8px;flex-wrap:wrap">${s.loc!=null?'<a class="btn" href="#map" id="seeMap">See it on the map</a>':''}<a class="btn ghost" href="#story-${nxt.id}">Next case: ${esc(nxt.title)}</a></p></div>`;
