@@ -22,8 +22,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kernelcade">
 <link rel="manifest" href="/assets/play/manifest.webmanifest">
-<link rel="icon" type="image/png" href="kernelcade-icon.png">
-<link rel="apple-touch-icon" href="kernelcade-icon.png">
+<link rel="icon" type="image/png" href="/kernelcade-icon.png">
+<link rel="apple-touch-icon" href="/kernelcade-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Kernel Drop & Kip's Parlor",
+  "url": "https://kettleforgestudios.com/play",
+  "image": "https://kettleforgestudios.com/assets/gallery/kernel-drop-farm.png",
+  "description": "Play Kernel Drop, or Checkers, Reversi and Four in a Row in Kip's Parlor. Free original Game Boy and Game Boy Color homebrew games playable in your browser.",
+  "gamePlatform": ["Web Browser", "Game Boy", "Game Boy Color"],
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "author": { "@type": "Organization", "name": "Kettle Forge Studios", "url": "https://kettleforgestudios.com/" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 <style>
   :root {
     --bg: #14090A;
@@ -109,6 +124,7 @@
   }
 
   .rom-name {
+    margin: 0;
     font-weight: 700;
     font-size: 14px;
     white-space: nowrap;
@@ -672,7 +688,7 @@
   <header class="topbar">
     <div class="brand-title">
       <span class="brand-dot" id="statusDot" aria-hidden="true"></span>
-      <span class="rom-name" id="romTitle">Loading…</span>
+      <h1 class="rom-name" id="romTitle">Loading…</h1>
       <span class="sys-badge" id="sysBadge">Pocket</span>
     </div>
     <div class="top-actions">
