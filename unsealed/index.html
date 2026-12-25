@@ -410,10 +410,11 @@ function fit(){const b=box();vb.h=vb.w*b.height/b.width}
 function draw(){
  fit();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const u=unit();const list=LOCS.filter(L=>L.lat!=null&&count(L)>0).sort((a,b)=>count(b)-count(a));
  const mx=Math.max(1,...list.map(count));const rk=new Map(list.map((L,i)=>[L.id,i]));const rank=L=>rk.get(L.id);
- const placed=[];const lab={};list.forEach(L=>{lab[L.id]=1});
+ const placed=[];const lab={};list.forEach(L=>{lab[L.id]=1});hits=[];
  const html=list.map(L=>{const[x,y]=P(L.lon,L.lat);const c=count(L);const r=(4+12*Math.sqrt(Math.min(1,c/(pYear!=null?MXALL:mx))))*u;const fresh=pYear!=null&&pPrev!=null&&c>upTo(L,pPrev);
   let showLabel=false;if(rank(L)<8||sel===L.id||u<.8){const lw=(L.n.length*7+8)*u,lh=16*u,lx=x+r+2*u,ly=y-lh/2;if(!placed.some(q=>lx<q[0]+q[2]&&q[0]<lx+lw&&ly<q[1]+q[3]&&q[1]<ly+lh)){placed.push([lx,ly,lw,lh]);showLabel=true}}
-  return `<g class="spot ${L.k}${sel===L.id?' sel':''}${fresh?' fresh':''}" data-id="${L.id}" tabindex="0" role="button" aria-label="${esc(L.n)}, ${c} files"><circle class="halo" cx="${x}" cy="${y}" r="${Math.max(r*1.7,14*u)}"/><circle class="core" cx="${x}" cy="${y}" r="${L.k==='r'?r*1.2:r*.7}"/></g>`+(showLabel?`<text x="${x+r+4*u}" y="${y+4*u}" style="font-size:${12*u}px;stroke-width:${3*u}px">${esc(L.n)}</text>`:'')});
+  const hr=Math.max(r*1.7,14*u),cr=L.k==='r'?r*1.2:r*.7;hits.push({id:L.id,x,y,c:cr,h:hr});
+  return `<g class="spot ${L.k}${sel===L.id?' sel':''}${fresh?' fresh':''}" data-id="${L.id}" tabindex="0" role="button" aria-label="${esc(L.n)}, ${c} files"><circle class="halo" cx="${x}" cy="${y}" r="${hr}"/><circle class="core" cx="${x}" cy="${y}" r="${cr}"/></g>`+(showLabel?`<text x="${x+r+4*u}" y="${y+4*u}" style="font-size:${12*u}px;stroke-width:${3*u}px">${esc(L.n)}</text>`:'')});
  gS.innerHTML=html.map(h=>h.split('</g>')[0]+'</g>').join('')+html.map(h=>h.split('</g>')[1]).join('')}
 function zoom(f,cx,cy){const nw=Math.min(1800,Math.max(60,vb.w*f));const k=nw/vb.w;cx??=vb.x+vb.w/2;cy??=vb.y+vb.h/2;vb={x:cx-(cx-vb.x)*k,y:cy-(cy-vb.y)*k,w:nw,h:vb.h*k};clamp();setVB()}
 function clamp(){vb.x=Math.max(-vb.w/2,Math.min(1440-vb.w/2,vb.x));vb.y=Math.max(-vb.h/2,Math.min(576-vb.h/2,vb.y))}
@@ -424,13 +425,22 @@ $('#presets').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${p[0]}</butto
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)PRESETS[b.dataset.p][1]()});
 $('#zin').onclick=()=>zoom(.6);$('#zout').onclick=()=>zoom(1/.6);
 const pts=new Map();let last=null,moved=0,downSpot=null;
+/* Which spot a tap means. Small spots are drawn over big ones, so the top element is not enough:
+   the tap goes to the spot whose centre is nearest for its size, so a small spot only wins
+   close to its own dot and the rest of a big spot stays the big spot's. */
+let hits=[];
+function hitSpot(e){const[px,py]=toSvg(e),u=unit();let best=null,bd=1e9;
+ for(const h of hits){const cr=Math.max(h.c,7*u),d=Math.hypot(px-h.x,py-h.y)/cr;if(d<=1&&d<bd){best=h;bd=d}}
+ if(best)return best.id;
+ for(const h of hits){const d=Math.hypot(px-h.x,py-h.y)/h.h;if(d<=1&&d<bd){best=h;bd=d}}
+ return best?best.id:null}
 function toSvg(e){const r=box();const u=unit();return[vb.x+(e.clientX-r.left)*u,vb.y+(e.clientY-r.top)*u]}
-svg.addEventListener('pointerdown',e=>{downSpot=pts.size?null:e.target.closest('.spot');try{svg.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=null});
+svg.addEventListener('pointerdown',e=>{downSpot=pts.size?null:hitSpot(e);try{svg.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=null});
 svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pts.size===1){const u=unit();const dx=(e.clientX-prev[0])*u,dy=(e.clientY-prev[1])*u;moved+=Math.abs(e.clientX-prev[0])+Math.abs(e.clientY-prev[1]);vb.x-=dx;vb.y-=dy;clamp();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
  else if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last){const c=toSvg({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2});zoom(last/d,c[0],c[1])}last=d;moved=99}});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)last=null;if(pts.size===0)draw()};
-svg.addEventListener('pointerup',e=>{const was=moved;up(e);if(was<6){const g=downSpot;downSpot=null;if(g)pick(+g.dataset.id);else if(sel!=null){sel=null;draw();info()}}});
+svg.addEventListener('pointerup',e=>{const was=moved;up(e);if(was<6){const g=downSpot;downSpot=null;if(g!=null)pick(g);else if(sel!=null){sel=null;draw();info()}}});
 svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const c=toSvg(e);zoom(e.deltaY>0?1.2:1/1.2,c[0],c[1])},{passive:false});
 gS.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.spot');if(g){e.preventDefault();pick(+g.dataset.id)}}});
