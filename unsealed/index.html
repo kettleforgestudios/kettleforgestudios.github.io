@@ -38,8 +38,6 @@ header .wrap{display:grid;grid-template-columns:auto 1fr auto;align-items:center
 nav{display:flex;gap:4px}
 nav a{color:inherit;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:#efe2bf;color:#211c13}
-.hum{background:none;border:1px solid currentColor;border-radius:99px;padding:8px 14px;min-height:44px}
-.hum[aria-pressed=true]{background:var(--glow);color:#10180a;border-color:var(--glow)}
 section.view{display:none;padding:24px 0 48px}
 section.view.on{display:block}
 .lede{color:var(--mute);max-width:68ch;margin:0 0 16px}
@@ -161,7 +159,6 @@ footer{border-top:2px solid var(--line);padding:24px 0 40px;font-size:14px;color
   <nav>
    <a href="#map">Map</a><a href="#stories">Stories</a><a href="#shapes">Shapes</a><a href="#news">Drops</a>
   </nav>
-  <button class="hum" id="hum" aria-pressed="false">Hum</button>
  </div>
 </header>
 
@@ -532,11 +529,6 @@ function route(){const h=location.hash.slice(1)||'map';let v=h;
  if(v==='map'){if(pendingLoc!=null){sel=pendingLoc;const L=byId[sel];pendingLoc=null;if(L&&L.lat!=null)fly(L.lon-12,L.lat-7,L.lon+12,L.lat+7)}requestAnimationFrame(()=>{draw();info()})}
  scrollTo(0,0)}
 addEventListener('hashchange',route);
-
-/* ---------- hum ---------- */
-let ac=null,gain=null;
-$('#hum').onclick=async()=>{const b=$('#hum');try{if(!ac){ac=new AudioContext();gain=ac.createGain();gain.gain.value=0;gain.connect(ac.destination);[55,82.5,110.4].forEach((f,i)=>{const o=ac.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f;const g=ac.createGain();g.gain.value=i?.25:.5;o.connect(g).connect(gain);o.start()});const l=ac.createOscillator();l.frequency.value=.2;const lg=ac.createGain();lg.gain.value=.02;l.connect(lg).connect(gain.gain);l.start()}
- await ac.resume();const on=b.getAttribute('aria-pressed')!=='true';gain.gain.setTargetAtTime(on?.06:0,ac.currentTime,.4);b.setAttribute('aria-pressed',on)}catch(e){b.disabled=true;b.textContent='No sound here'}};
 
 function places(){const q=$('#q').value.trim().toLowerCase();const L=LOCS.filter(L=>L.lat!=null&&L.n.toLowerCase().includes(q));$('#places').innerHTML=L.map(L=>`<li style="padding:0"><button data-id="${L.id}"><span>${esc(L.n)}</span><b>${total(L.r)}</b></button></li>`).join('')||'<li>No place by that name in the files yet.</li>'}
 $('#q').addEventListener('input',places);
