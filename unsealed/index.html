@@ -121,6 +121,11 @@ input[type=search]{width:100%;font:16px Archivo,sans-serif;padding:10px 12px;bor
 .facts span{display:block;font-size:13px;color:var(--mute)}
 .redact{background:var(--ink);color:transparent;border-radius:2px;user-select:none}
 .artnote{font-size:13px;color:var(--mute);border-left:4px solid var(--red);padding-left:10px;margin:10px 0}
+/* optional cartoon at the top of a story: set video:{src,poster,secs} on its STORIES entry */
+.toon{margin:14px 0 18px;max-width:860px}
+.toon video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:2px solid var(--line);border-radius:14px}
+.toon video:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.toon figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 /* shapes */
 .shape{cursor:pointer}
 .shape svg{background:var(--night)}
@@ -325,6 +330,7 @@ const STORIES=[
    [{sky:'night',g:'radar',sfx:'???'},'An Air Force committee found it didn\'t match any known Soviet, American or Canadian military aircraft, and was "unable to explain" the radar and the crew\'s sighting.']
   ]},
  {id:'d276',cover:1,shape:null,loc:null,title:'The smoke object',when:'2026, per the memo',where:'A sensitive national security site',file:'DOW-UAP-D276',kind:'AARO memorandum for record',agency:'Department of War',drop:'Dec 11, 2026',note:'The memo describes a 2026 incident. The release list gives the incident date as 7/18/05.',
+  video:{src:'/unsealed/video/smoke-object.mp4',poster:'/unsealed/video/smoke-object-poster.jpg',secs:26},
   teaser:'Two federal workers describe a silent, smoke-like shape gliding above the ground.',
   panels:[
    [{sky:'night',g:'desk',label:'MEMO FOR RECORD'},'Two federal workers sit down with AARO, the Pentagon\'s UAP office, to describe what they saw at a sensitive national security site.'],
@@ -478,10 +484,11 @@ function renderStories(){
  $('#storyCards').innerHTML=STORIES.map((s,i)=>`<a class="card" href="#story-${s.id}" style="text-decoration:none;color:inherit">${scene(s.panels[s.cover][0],100+i)}<div><span class="kicker">${esc(s.when)}</span><h3>${esc(s.title)}</h3><p>${esc(s.teaser)}</p></div></a>`).join('')}
 function renderStory(id){const i=STORIES.findIndex(x=>x.id===id);if(i<0)return false;const s=STORIES[i],nxt=STORIES[(i+1)%STORIES.length];
  $('#reader').innerHTML=`<div class="folder" style="margin-top:34px"><span class="stamp" style="float:right;font-size:15px">UNSEALED</span><span class="kicker">${esc(s.when)}</span><h1>${esc(s.title)}</h1><p style="margin-top:0">${esc(s.where)}</p>
+ ${s.video?`<figure class="toon"><video controls playsinline preload="none" width="1280" height="720" poster="${s.video.poster}" src="${s.video.src}" aria-label="Cartoon of the case: ${esc(s.title)}. The captions match the comic panels below."></video><figcaption>Cartoon, ${s.video.secs} seconds, with sound. An artist's take, not real footage.</figcaption></figure>`:''}
  <div class="strip" id="strip" tabindex="0" aria-label="Comic panels">${s.panels.map((p,i)=>`<figure class="pnl" style="margin:0">${scene(p[0],200+i)}<p><span class="n">${i+1}</span>${esc(p[1])}</p></figure>`).join('')}</div>
  <div class="strip-nav"><button class="btn ghost" id="prev" aria-label="Previous panel">&larr;</button><button class="btn ghost" id="next" aria-label="Next panel">&rarr;</button><span class="note">Swipe or use the arrows</span></div>
  ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
- <p class="artnote">Artist's take on the written report. These pictures are not photos, video stills or official images.</p>
+ <p class="artnote">Artist's take on the written report. ${s.video?'The cartoon and these pictures are not real footage, photos, video stills or official images.':'These pictures are not photos, video stills or official images.'}</p>
  <h3>From the file</h3>
  <div class="facts"><div><span>File</span>${esc(s.file)}</div><div><span>What it is</span>${esc(s.kind)}</div><div><span>From</span>${esc(s.agency)}</div><div><span>Released</span>${esc(s.drop)}</div></div>
  <p style="display:flex;gap:8px;flex-wrap:wrap">${s.loc!=null?'<a class="btn" href="#map" id="seeMap">See it on the map</a>':''}<a class="btn ghost" href="#story-${nxt.id}">Next case: ${esc(nxt.title)}</a></p></div>`;
@@ -504,6 +511,7 @@ $('#shapeCards').addEventListener('click',e=>{const b=e.target.closest('.shape')
 
 /* ---------- routing ---------- */
 function route(){const h=location.hash.slice(1)||'map';let v=h;
+ const toon=$('#reader video');if(toon)toon.pause();
  if(h.startsWith('story-')){v=renderStory(h.slice(6))?'story':'stories'}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(v==='story'?'stories':v)));
