@@ -67,7 +67,7 @@
       profiles, tank strapping charts and your settings (including the limits you set under Parameters)
       are stored only in Android’s private app storage on your device. EthaGauge does not ask for
       internet access, so it cannot send them anywhere. They are never sent to Kettle Forge Studios,
-      and we cannot see them.
+      and we cannot see them. Section 2 covers the few values the phone and watch apps share.
     </p>
     <p>
       If Android backup is turned on for your device, Android may include EthaGauge’s saved data
@@ -75,11 +75,19 @@
       stored in your Google account and handled under Google’s privacy policy; Kettle Forge Studios
       never receives it. You can turn backup on or off in your device’s Settings under Google and Backup.
     </p>
+    <p>
+      With Fill from a photo, you take a picture with your phone’s own camera app or pick one from your
+      gallery, and EthaGauge reads the numbers on your phone. The photo is not sent anywhere. A picture
+      you take for this is deleted once it has been read, and a gallery photo is only read, not changed.
+    </p>
 
     <h2>2. EthaGauge for Wear OS (watch companion)</h2>
     <p>
-      The Wear OS watch app works offline just like the phone app. Any settings or counts you use on
-      the watch stay on the watch and are never sent to Kettle Forge Studios. Copies installed from
+      The Wear OS watch app works offline just like the phone app. If you use both, they share your
+      latest proof, Drop’s fill level and lead time, and Time to Fill’s target level. This goes through
+      Google Play services’ watch connection, which uses Bluetooth, or Google’s servers with end-to-end
+      encryption when Bluetooth isn’t available. Your logs and yeast counts are not shared between them,
+      and nothing is sent to Kettle Forge Studios. Copies installed from
       Google Play are updated by Google Play. Early test copies installed outside Google Play only
       check for a newer build when you tap update in Settings; that check uses HTTPS and sends no
       personal data.
