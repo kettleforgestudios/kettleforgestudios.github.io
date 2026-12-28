@@ -1751,8 +1751,8 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
   function igniteSound() {
     var a = au(); if (!a) return; var t = a.currentTime + 0.01;
     for (var i = 0; i < 3; i++) hiss(t + i * 0.075, 0.012, "highpass", 3200, 0.7, 0.5, -0.1);
-    hiss(t + 0.24, 0.6, "lowpass", 160, 0.8, 0.8, 0, 900);
-    tone(t + 0.24, 92, 44, 0.45, 0.35, 0);
+    hiss(t + 0.24, 0.6, "lowpass", 160, 0.8, 0.45, 0, 900);
+    tone(t + 0.24, 92, 44, 0.45, 0.18, 0);
   }
   function boomSound() {
     if (!A) return; var t = A.currentTime + 0.002;
