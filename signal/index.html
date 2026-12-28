@@ -218,6 +218,46 @@ body.kf-iced .loss{display:none}  /* no random signal-loss fade while the ice an
 @media (prefers-reduced-motion:reduce){.kf-shake,.kf-quake,.tx .door.rap,.tx .cracks.seep{animation:none}
   .kf-ice .fog{transition:opacity .6s}.kf-ice .hint{transition:opacity .6s}}
 </style>
+<style>
+/* SIGNAL 007: popcorn (the script for it sits at the end of the page).
+   .corn is the line you tap: each tap turns up the heat. .warm is the line that reddens with it.
+   .kf-heat is the warm glow, .kf-corn the canvas with steam, kernels and popcorn, .kf-pill the button.
+   They sit under 006's ice (48) and the CRT scanlines (50), so they look part of the screen. */
+.tx .corn{color:#FFE08A;text-shadow:0 0 6px rgba(255,190,70,.5),0 0 16px rgba(255,140,40,.18);transition:color .8s ease,text-shadow .8s ease}
+.tx .warm{transition:color .8s ease,text-shadow .8s ease}
+.tx.typed .corn{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted rgba(255,201,51,.5);text-underline-offset:4px}
+.tx.typed .corn:not(.lit){animation:kfSmell 3.6s ease-in-out infinite}
+.tx .corn:focus-visible{outline:1px dashed currentColor;outline-offset:3px;border-radius:2px}
+@keyframes kfSmell{50%{text-shadow:0 0 9px rgba(255,205,90,.95),0 0 26px rgba(255,140,40,.6)}}
+body[data-heat="1"] .tx .warm{color:#FFB45C;text-shadow:0 0 8px rgba(255,140,40,.6)}
+body[data-heat="2"] .tx .warm{color:#FF9340;text-shadow:0 0 10px rgba(255,110,30,.8)}
+body[data-heat="3"] .tx .warm{color:#FF7A33;text-shadow:0 0 12px rgba(255,90,30,.9)}
+body[data-heat="2"] .tx .corn,body[data-heat="3"] .tx .corn{color:#FFF1C4;text-shadow:0 0 9px rgba(255,205,90,.9),0 0 24px rgba(255,120,30,.55)}
+.kf-heat{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;transition:opacity 1.1s ease;
+  background:radial-gradient(130% 62% at 50% 106%,rgba(255,138,40,.62),rgba(255,96,24,.3) 42%,rgba(255,80,20,0) 78%),linear-gradient(rgba(255,120,40,.05),rgba(255,110,30,.14))}
+.kf-heat::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 34% at 50% 104%,rgba(255,205,110,.5),rgba(255,140,40,0) 80%);animation:kfBurn 2.6s ease-in-out infinite}
+@keyframes kfBurn{0%,100%{opacity:.55}50%{opacity:1}}
+body[data-heat="1"] .kf-heat{opacity:.55}
+body[data-heat="2"] .kf-heat{opacity:.85}
+body[data-heat="3"] .kf-heat{opacity:1}
+body[data-heat="3"] .kf-heat.rest{opacity:.5;transition-duration:3s}
+body[data-heat] .loss{display:none}  /* no random signal-loss fade while it is hot */
+.kf-corn{position:fixed;left:0;top:0;width:100%;height:100%;z-index:46;pointer-events:none}
+.kf-corn.fade{opacity:0}.kf-corn.fades{transition:opacity .6s ease}
+.kf-pill{position:fixed;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:47;white-space:nowrap;text-align:center;cursor:pointer;
+  font:600 13px/1.6 var(--mono,ui-monospace,monospace);letter-spacing:.32em;min-height:44px;padding:10px 18px 9px calc(18px + .32em);color:#FFF1CC;
+  background:rgba(24,8,4,.95);border:1px solid rgba(255,190,90,.6);border-radius:999px;box-shadow:0 0 18px rgba(255,130,40,.35);text-shadow:0 0 8px rgba(255,170,70,.8);
+  opacity:0;visibility:hidden;transition:opacity .5s ease,transform .5s ease,visibility 0s .5s;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.kf-pill.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .5s ease,transform .5s ease}
+.kf-pill:focus-visible{outline:2px solid #FFF1CC;outline-offset:3px}
+.kf-pill .pips{display:block;margin-top:5px;letter-spacing:0}
+.kf-pill .pips i{display:inline-block;width:8px;height:8px;margin:0 6px;border:1px solid rgba(255,235,200,.9);border-radius:50%;transition:background .15s,box-shadow .15s}
+.kf-pill .pips i.on{background:#FFC933;box-shadow:0 0 10px #FF9F2E}
+.kf-pill.sweep .pips{display:none}
+.kf-bump{animation:kfShake .22s cubic-bezier(.36,.07,.19,.97)}
+.kf-boom{animation:kfShake .42s cubic-bezier(.36,.07,.19,.97)}
+@media (prefers-reduced-motion:reduce){.tx.typed .corn:not(.lit),.kf-heat::after,.kf-bump,.kf-boom{animation:none}}
+</style>
 </head>
 <body class="term">
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -247,7 +287,7 @@ body.kf-iced .loss{display:none}  /* no random signal-loss fade while the ice an
   Style rule (owner's choice): every deployment update is a short radio
   transmission, all in the same frame:
     >> INCOMING TRANSMISSION
-    >> SIGNAL NNN                (next number: SIGNAL 007, 008...)
+    >> SIGNAL NNN                (next number: SIGNAL 008, 009...)
     >> MM.DD.YYYY · H:MM AM CST  (Central time of the moment it marks, 12-hour)
     (blank line, then a few short lowercase lines)
     >> END TRANSMISSION
@@ -269,6 +309,9 @@ body.kf-iced .loss{display:none}  /* no random signal-loss fade while the ice an
   SIGNAL 006 only (its own script at the end of the page): once it types out the screen freezes;
     three taps break the ice, then knocks answer and light pours through <span class="cracks">.
     Three taps on <span class="door"> knock again afterwards.
+  SIGNAL 007 only (its own script at the end of the page): each tap on <span class="corn"> turns up
+    the heat: a warm glow, then rattling kernels, then it all pops and piles up on the screen.
+    The pile can be swiped around, and SWEEP IT UP clears it. <span class="warm"> reddens with the heat.
   Owner's rule: every signal gets at least one thing to touch (POP buttons count).
   Copy the newest <article> block, paste it at the BOTTOM of
   <div class="timeline"> (oldest first), and change: the id (signal-NNN), the card title
@@ -386,6 +429,22 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
 
 <span class="door">we knocked. it is cold out h<span class="cx" data-fix="e">3</span>re.</span>
 <span class="cracks">light moves through the cr<span class="cx" data-fix="a">4</span>cks in the door.</span>
+<span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
+  </div>
+</article>
+<article class="kf-card" id="signal-007">
+  <div class="card-head">
+    <h2>Signal 007</h2>
+    <span class="post-date"><a href="#signal-007"><time datetime="2026-12-28">12.28.2026</time></a></span>
+  </div>
+  <div class="card-body">
+<div class="tune"><span>&gt;&gt; SIGNAL 007 DETECTED</span><br><button type="button" class="tunebtn">&#9654; TUNE IN</button></div>
+<pre class="tx wait" aria-label="Signal 007"><span class="hdr">&gt;&gt; INCOMING TRANSMISSION
+&gt;&gt; SIGNAL 007
+&gt;&gt; 12.28.2026 &middot; 10:49 AM CST</span>
+
+<span class="warm">it is w<span class="cx" data-fix="a">_</span>rm in here.</span>
+<span class="corn">why does it smell like p<span class="cx" data-fix="o">#</span>pcorn.</span>
 <span class="hdr">&gt;&gt; END TRANSMISSION</span> <span class="cur" aria-hidden="true"></span></pre>
   </div>
 </article>
@@ -601,11 +660,11 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     }, { once: true });
   });
 
-  // Touch lines (SIGNAL 001, 003, 004, 005, 006). They wake up once a signal has finished typing.
+  // Touch lines (SIGNAL 001, 003, 004, 005, 006, 007). They wake up once a signal has finished typing.
   // Sound only ever starts from the visitor's own touch, click or key press.
   function arm(tx) {
     tx.classList.add("typed");
-    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice,.beacon,.flash,.lamp,.door"), function (el) {
+    Array.prototype.forEach.call(tx.querySelectorAll(".tube,.dice,.beacon,.flash,.lamp,.door,.corn"), function (el) {
       el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
     });
   }
@@ -1613,6 +1672,505 @@ the bureau ans<span class="cx" data-fix="w">#</span>ered.
     }
     var d = e.target && e.target.closest ? e.target.closest(SEL + ".typed .door") : null;
     if (d && e.target === d) { e.preventDefault(); doorTap(d); }
+  });
+})();
+</script>
+<script>
+// SIGNAL 007: popcorn.
+// Tap the popcorn line and each tap turns up the heat. One: a burner lights and
+// the screen glows warm. Two: kernels drop in and rattle along the bottom of the
+// screen. Three: it all bursts, and the popcorn piles up on the glass. Touch the
+// pile and swipe or flick it around; SWEEP IT UP clears it and the line starts
+// over. Left alone after one or two taps, it cools down by itself.
+// Every sound is made here with Web Audio (no audio files), and only after the
+// visitor has tapped. With reduced motion turned on nothing rattles, flies or
+// shakes: the glow, the kernels and the finished pile simply fade in.
+(function () {
+  "use strict";
+  var SEL = 'pre.tx[aria-label="Signal 007"]';
+  var posts = document.querySelectorAll(SEL);
+  if (!posts.length) return;
+  var quick = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var rnd = Math.random, PI = Math.PI, TAU = PI * 2;
+  function rr(a, b) { return a + rnd() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  /* ================= Sound ================= */
+  var AC = window.AudioContext || window.webkitAudioContext, A = null, bus = null, popNoise = null;
+  function au() {
+    if (!AC) return null;
+    if (!A) {
+      try { A = new AC(); } catch (e) { AC = null; return null; }
+      // Everything goes through a gentle limiter so a hundred pops never clip.
+      bus = A.createDynamicsCompressor();
+      bus.threshold.value = -18; bus.knee.value = 12; bus.ratio.value = 6; bus.attack.value = 0.002; bus.release.value = 0.18;
+      bus.connect(A.destination);
+      popNoise = noiseBuffer(0.5);
+    }
+    if (A.state === "suspended") A.resume();
+    return A;
+  }
+  function noiseBuffer(secs, shape) {
+    var n = Math.floor(A.sampleRate * secs), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * (shape ? shape(i / n) : 1);
+    return b;
+  }
+  function filt(type, f, q) { var x = A.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+  function out(node, pan) {
+    if (A.createStereoPanner && pan) { var p = A.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); node.connect(p); p.connect(bus); }
+    else node.connect(bus);
+  }
+  // A burst of filtered noise that fades out.
+  function hiss(t, dur, type, f, q, vol, pan, fTo) {
+    var s = A.createBufferSource(); s.buffer = popNoise; s.loop = true;
+    var fl = filt(type, f, q), g = A.createGain();
+    if (fTo) { fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(fTo, t + dur); }
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    s.connect(fl); fl.connect(g); out(g, pan); s.start(t, rnd() * 0.4); s.stop(t + dur + 0.02);
+  }
+  function tone(t, f, fTo, dur, vol, pan, type) {
+    var o = A.createOscillator(), g = A.createGain(); o.type = type || "sine";
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(fTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    o.connect(g); out(g, pan); o.start(t); o.stop(t + dur + 0.02);
+  }
+  // One kernel popping: a dry snap, then a round, hollow "pup" that drops in pitch.
+  function popSound(pan, vol) {
+    if (!A) return; var t = A.currentTime + 0.002, p = rr(0.75, 1.35); vol *= 1.7;
+    hiss(t, 0.035, "bandpass", 2300 * p, 0.9, 0.75 * vol, pan);
+    tone(t, 620 * p, 150 * p, 0.075, 0.6 * vol, pan);
+    hiss(t + 0.012, 0.09, "bandpass", 820 * p, 1.6, 0.3 * vol, pan);
+  }
+  // A kernel ticking against the hot pan.
+  function tick(pan, vol) {
+    if (!A) return; var t = A.currentTime + 0.002, f = rr(2600, 5200);
+    hiss(t, 0.018, "bandpass", f, 6, 0.9 * vol, pan); tone(t, f * 0.5, f * 0.46, 0.05, 0.05 * vol, pan, "triangle");
+  }
+  // The burner: a few clicks, then the flame catches.
+  function igniteSound() {
+    var a = au(); if (!a) return; var t = a.currentTime + 0.01;
+    for (var i = 0; i < 3; i++) hiss(t + i * 0.075, 0.012, "highpass", 3200, 0.7, 0.5, -0.1);
+    hiss(t + 0.24, 0.6, "lowpass", 160, 0.8, 0.45, 0, 900);
+    tone(t + 0.24, 92, 44, 0.45, 0.18, 0);
+  }
+  function boomSound() {
+    if (!A) return; var t = A.currentTime + 0.002;
+    tone(t, 120, 36, 0.5, 0.6, 0); hiss(t, 0.3, "lowpass", 900, 0.6, 0.6, 0, 160); hiss(t, 0.16, "highpass", 1800, 0.6, 0.35, 0);
+  }
+  function whoosh() {
+    var a = au(); if (!a) return; var t = a.currentTime + 0.01;
+    for (var i = 0; i < 2; i++) {   // two strokes of the broom
+      var s = a.createBufferSource(); s.buffer = popNoise; s.loop = true;
+      var f = filt("bandpass", 900, 0.7), g = a.createGain(), at = t + i * 0.38;
+      f.frequency.setValueAtTime(900, at); f.frequency.linearRampToValueAtTime(3400, at + 0.22); f.frequency.linearRampToValueAtTime(1500, at + 0.4);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.5, at + 0.14); g.gain.exponentialRampToValueAtTime(0.0005, at + 0.4);
+      s.connect(f); f.connect(g); out(g, i ? 0.5 : -0.4); s.start(at); s.stop(at + 0.45);
+    }
+  }
+  // Two running sounds: the sizzle under the pan, and the rustle of popcorn when it moves.
+  var loops = {};
+  function loopOn(name) {
+    var a = au(); if (!a || loops[name]) return;
+    var s = a.createBufferSource(), g = a.createGain(), f;
+    if (name === "sizzle") {
+      var lvl = 0.3; // soft hiss with little spits in it
+      s.buffer = noiseBuffer(3, function () { if (rnd() < 0.0009) lvl = rr(0.8, 2.2); lvl += (0.3 - lvl) * 0.004; return lvl; });
+      f = filt("highpass", 3600, 0.6);
+    } else {
+      var lv = 0.2;   // papery, uneven crunch
+      s.buffer = noiseBuffer(2, function () { if (rnd() < 0.004) lv = rr(0.5, 1.8); lv += (0.15 - lv) * 0.008; return lv; });
+      f = filt("bandpass", 2300, 0.6);
+    }
+    s.loop = true; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(bus); s.start();
+    loops[name] = { s: s, g: g, v: 0 };
+  }
+  function loopSet(name, v, ease) {
+    var l = loops[name]; if (!l || !A || Math.abs(l.v - v) < 0.004) return;
+    l.v = v; l.g.gain.setTargetAtTime(v, A.currentTime, ease || 0.08);
+  }
+  function loopOff(name, ease) {
+    var l = loops[name]; if (!l || !A) return; delete loops[name];
+    l.g.gain.setTargetAtTime(0, A.currentTime, ease); try { l.s.stop(A.currentTime + ease * 7); } catch (e) {}
+  }
+  // Go quiet when the page is in the background.
+  document.addEventListener("visibilitychange", function () {
+    if (!A) return; if (document.hidden) A.suspend(); else if (heat) A.resume();
+  });
+
+  /* ================= The look of popcorn ================= */
+  // Each piece is modelled once as a little bumpy surface (a cluster of round puffs), then lit and
+  // coloured pixel by pixel: cream on top, toasted butter in the folds, a bit of hull in some.
+  var corn = [], seeds = [], steamImg = null;
+  function surface(S, balls, colour) {
+    var n = S * S, h = new Float32Array(n), al = new Float32Array(n), x, y, i, k;
+    for (y = 0; y < S; y++) for (x = 0; x < S; x++) {
+      i = y * S + x; var best = 0, edge = -9;
+      for (k = 0; k < balls.length; k++) {
+        var b = balls[k], dx = x - b.x, dy = y - b.y, d2 = dx * dx + dy * dy, R = b.r;
+        if (d2 > (R + 1) * (R + 1)) continue;
+        var e = R - Math.sqrt(d2); if (e > edge) edge = e;
+        if (e > 0) { var z = b.z + Math.sqrt(R * R - d2); if (z > best) best = z; }
+      }
+      h[i] = best; al[i] = clamp(edge + 0.5, 0, 1);
+    }
+    // Where the surface lies lower than its surroundings, it is a fold: those get darker.
+    function blur(src, r) {
+      var a = new Float32Array(n), o = new Float32Array(n), s, j, w = 2 * r + 1;
+      for (y = 0; y < S; y++) { s = 0; for (x = -r; x < S; x++) { if (x + r < S) s += src[y * S + x + r]; j = x - r - 1; if (j >= 0) s -= src[y * S + j]; if (x >= 0) a[y * S + x] = s / w; } }
+      for (x = 0; x < S; x++) { s = 0; for (y = -r; y < S; y++) { if (y + r < S) s += a[(y + r) * S + x]; j = y - r - 1; if (j >= 0) s -= a[j * S + x]; if (y >= 0) o[y * S + x] = s / w; } }
+      return o;
+    }
+    var soft = blur(h, Math.max(1, Math.round(S * 0.012))), wide = blur(blur(h, Math.round(S * 0.05)), Math.round(S * 0.05));
+    var c = document.createElement("canvas"); c.width = c.height = S; var g = c.getContext("2d"); if (!g) return null;
+    var im = g.createImageData(S, S), px = im.data, col = [0, 0, 0];
+    for (y = 1; y < S - 1; y++) for (x = 1; x < S - 1; x++) {
+      i = y * S + x; if (!al[i]) continue;
+      var nx = soft[i - 1] - soft[i + 1], ny = soft[i - S] - soft[i + S], nz = 2, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      var lit = (nx * -0.32 + ny * -0.5 + nz * 0.8) / l, fold = clamp((wide[i] - h[i]) / (S * 0.07), 0, 1);
+      colour(col, lit, fold, x / S, y / S, h[i] / S);
+      i *= 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255 * al[y * S + x];
+    }
+    g.putImageData(im, 0, 0); return c;
+  }
+  function mix(col, a, b, t) { col[0] = a[0] + (b[0] - a[0]) * t; col[1] = a[1] + (b[1] - a[1]) * t; col[2] = a[2] + (b[2] - a[2]) * t; }
+  // Put the piece on its final little canvas with a soft dark rim, so pieces in a pile stay readable.
+  function finish(src, pad, blurPx, a) {
+    if (!src) return null; var S = src.width + pad * 2, c = document.createElement("canvas"); c.width = c.height = S;
+    var g = c.getContext("2d"); g.shadowColor = "rgba(50,18,4," + a + ")"; g.shadowBlur = blurPx; g.shadowOffsetY = blurPx * 0.25;
+    g.drawImage(src, pad, pad); return c;
+  }
+  function makeCorn() {
+    var S = 104, m = S / 2, balls = [], n = 4 + Math.floor(rnd() * 3), a0 = rnd() * TAU, k, j;
+    for (k = 0; k < n; k++) {
+      var a = a0 + k / n * TAU + rr(-0.35, 0.35), far = rr(0.21, 0.3) * S, R = rr(0.155, 0.225) * S, z = rr(-0.05, 0.1) * S;
+      var cx = m + Math.cos(a) * far, cy = m + Math.sin(a) * far;
+      balls.push({ x: cx, y: cy, r: R, z: z });
+      // Smaller blisters on each puff.
+      for (j = 0; j < 5; j++) { var b = a + rr(-1.7, 1.7), d = R * rr(0.35, 0.8), r2 = R * rr(0.34, 0.6); balls.push({ x: cx + Math.cos(b) * d, y: cy + Math.sin(b) * d, r: r2, z: z + R * rr(0.2, 0.62) }); }
+    }
+    balls.push({ x: m + rr(-3, 3), y: m + rr(-3, 3), r: 0.24 * S, z: rr(-0.02, 0.07) * S });
+    for (j = 0; j < 4; j++) balls.push({ x: m + rr(-0.14, 0.14) * S, y: m + rr(-0.14, 0.14) * S, r: rr(0.08, 0.13) * S, z: rr(0.12, 0.2) * S });
+    var bx = rr(0.25, 0.75), by = rr(0.25, 0.75), hull = rnd() < 0.4 ? { x: rr(0.38, 0.62), y: rr(0.38, 0.62), r: rr(0.05, 0.08) } : null;
+    var DARK = [168, 98, 30], BUTTER = [246, 196, 92], CREAM = [255, 241, 208], WHITE = [255, 253, 244], HULL = [150, 66, 10], t1 = [0, 0, 0];
+    return finish(surface(S, balls, function (col, lit, fold, u, v) {
+      var bt = clamp(1 - Math.sqrt((u - bx) * (u - bx) + (v - by) * (v - by)) * 2.6, 0, 1) * 0.55;
+      var s = clamp((lit - 0.16) / 0.74, 0, 1); s = s * s * (3 - 2 * s); s *= 1 - fold * 0.86;
+      if (s < 0.26) mix(col, DARK, BUTTER, s / 0.26); else if (s < 0.6) mix(col, BUTTER, CREAM, (s - 0.26) / 0.34); else mix(col, CREAM, WHITE, (s - 0.6) / 0.4);
+      if (bt) { t1[0] = col[0]; t1[1] = col[1]; t1[2] = col[2]; mix(col, t1, [t1[0], t1[1] * 0.9, t1[2] * 0.62], bt); }
+      if (hull) { var hx = u - hull.x, hy = v - hull.y, q = Math.sqrt(hx * hx * 0.45 + hy * hy * 2.2 + hx * hy * 0.9) / hull.r; if (q < 1.25) { t1[0] = col[0]; t1[1] = col[1]; t1[2] = col[2]; mix(col, t1, HULL, clamp((1.25 - q) * 1.6, 0, 1) * (0.62 + fold * 0.38)); } }
+    }), 8, 9, 0.75);
+  }
+  function makeSeed() {
+    var S = 46, m = S / 2, balls = [], k, deep = rnd();
+    for (k = 0; k <= 9; k++) { var f = k / 9; balls.push({ x: m + rr(-0.3, 0.3), y: S * (0.62 - f * 0.4), r: S * (0.31 - f * f * 0.2), z: 0 }); }  // a teardrop
+    var LOW = [130 + deep * 20, 54, 8], MID = [236, 140 - deep * 24, 26], HI = [255, 206, 92], TIP = [255, 234, 178], t1 = [0, 0, 0];
+    return finish(surface(S, balls, function (col, lit, fold, u, v) {
+      var s = clamp((lit - 0.2) / 0.78, 0, 1);
+      if (s < 0.6) mix(col, LOW, MID, s / 0.6); else mix(col, MID, HI, (s - 0.6) / 0.4);
+      var tp = clamp((0.27 - v) / 0.12, 0, 1); if (tp) { t1[0] = col[0]; t1[1] = col[1]; t1[2] = col[2]; mix(col, t1, TIP, tp * 0.8); }
+      var gx = u - 0.41, gy = v - 0.53, gl = clamp(1 - Math.sqrt(gx * gx * 3 + gy * gy) / 0.13, 0, 1);  // wet shine
+      if (gl) { t1[0] = col[0]; t1[1] = col[1]; t1[2] = col[2]; mix(col, t1, [255, 250, 230], gl * 0.85); }
+    }), 4, 4, 0.7);
+  }
+  function makeSteam() {
+    var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"); if (!g) return null;
+    for (var i = 0; i < 14; i++) {
+      var x = 64 + rr(-26, 26), y = 64 + rr(-26, 26), r = rr(18, 36), q = g.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, "rgba(255,226,190,.12)"); q.addColorStop(1, "rgba(255,226,190,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+    }
+    return c;
+  }
+  // Built a piece at a time while the signal types, so nothing stutters later.
+  var NC = 12, NS = 5, bakeT = 0;
+  function bakeOne() {
+    if (!steamImg) steamImg = makeSteam(); else if (seeds.length < NS) seeds.push(makeSeed()); else if (corn.length < NC) corn.push(makeCorn()); else return false;
+    return true;
+  }
+  function bake() { clearTimeout(bakeT); (function next() { if (bakeOne()) bakeT = setTimeout(next, 30); })(); }
+  function bakeAll() { clearTimeout(bakeT); while (bakeOne()) { /* finish now */ } }
+
+  /* ================= The pan: a small physics world on the glass ================= */
+  var heat = 0, owner = null, V = null, P = [], plan = [], steam = [], big = [], fingers = {}, glow = null, pill = null, coolT = 0, sweeping = 0, busy = false;
+  var STEP = 1 / 120, G = 1900;
+  function build() {
+    if (V) return true;
+    var c = document.createElement("canvas"); c.className = "kf-corn"; c.setAttribute("aria-hidden", "true");
+    var g = c.getContext && c.getContext("2d"); if (!g) return false;
+    glow = document.createElement("div"); glow.className = "kf-heat"; glow.setAttribute("aria-hidden", "true");
+    pill = document.createElement("button"); pill.type = "button"; pill.className = "kf-pill";
+    pill.innerHTML = '<span class="lbl"></span><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>';
+    pill.addEventListener("click", function () { if (heat === 3) sweep(); else turnUp(); });
+    document.body.appendChild(glow); document.body.appendChild(c); document.body.appendChild(pill);
+    void glow.offsetWidth;   // so the first glow fades in
+    V = { c: c, g: g, W: 0, H: 0, s: 1, r: 20, on: false, last: 0, acc: 0, t: 0, still: 0, quiet: 0, moved: 0 };
+    fit(); return true;
+  }
+  function fit() {
+    var W = V.c.clientWidth || innerWidth, H = V.c.clientHeight || innerHeight; if (W === V.W && H === V.H) return;
+    V.W = W; V.H = H; V.s = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H)));
+    V.c.width = Math.round(W * V.s); V.c.height = Math.round(H * V.s);
+    V.r = clamp(Math.min(W, H) * 0.056, 17, 27);   // how big a piece looks (radius)
+  }
+  window.addEventListener("resize", function () { if (V) { fit(); draw(); wake(); } });
+  function tear() {   // everything cold and gone
+    if (!V) return; V.on = false;
+    [V.c, glow, pill].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); });
+    V = null; glow = pill = null; P = []; plan = []; steam = []; big = []; fingers = {}; sweeping = 0;
+  }
+  function wake() { if (!V) return; V.still = V.quiet = 0; if (!V.on) { V.on = true; V.last = 0; requestAnimationFrame(frame); } }
+
+  function seed(x, y) { return { x: x, y: y, px: x, py: y, vx: 0, vy: 0, r: 6, vis: 9, full: 0, rot: rnd() * TAU, w: 0, img: seeds[Math.floor(rnd() * seeds.length)], corn: false, ghost: false, age: 0, hit: 0 }; }
+  function burstOpen(p, up) {   // a kernel (or a new piece) becomes popcorn and jumps
+    p.corn = true; p.img = corn[Math.floor(rnd() * corn.length)]; p.full = V.r * rr(0.84, 1.16); p.age = 0; p.vis = p.full * 0.3; p.r = p.full * 0.3;
+    p.ghost = true; p.vx = rr(-1, 1) * Math.min(V.W * 0.42, 420); p.vy = -Math.sqrt(2 * G * V.H * up); p.w = rr(-11, 11);
+  }
+  function popOne(up, vol) {
+    var p = null; for (var i = 0; i < P.length; i++) if (!P[i].corn) { p = P[i]; break; }
+    if (!p) { p = seed(rr(0.06, 0.94) * V.W, V.H - 6); P.push(p); }
+    var x = p.x; burstOpen(p, up);
+    // The pile jumps a little where something pops under it.
+    for (i = 0; i < P.length; i++) { var q = P[i], d = Math.abs(q.x - x); if (q !== p && !q.ghost && d < 90) { q.vy -= rr(60, 190) * (1 - d / 90); q.vx += rr(-40, 40); } }
+    if (steam.length < 26) steam.push({ x: x, y: V.H - 20, vy: rr(-120, -60), r: rr(26, 50), a: 0.9, life: rr(0.7, 1.3), t: 0, ph: rnd() * TAU });
+    try { popSound((x / V.W * 2 - 1) * 0.8, vol); } catch (e) {}
+  }
+
+  function step(dt) {
+    var W = V.W, H = V.H, n = P.length, i, j, p, q, it;
+    for (i = 0; i < n; i++) {
+      p = P[i]; p.age += dt;
+      if (p.corn && p.age < 0.16) { var k = p.age / 0.16, pop = 1 + 0.35 * Math.sin(k * PI); p.vis = p.full * (0.3 + 0.7 * k) * pop; p.r = p.full * 0.7 * (0.3 + 0.7 * k); }
+      else if (p.corn) { p.vis = p.full; p.r = p.full * 0.7; }
+      if (p.ghost && p.vy > -40) p.ghost = false;
+      var drag = p.corn ? 0.55 : 0.15; p.vy += G * dt; p.vx *= 1 - drag * dt; p.vy *= 1 - drag * dt;
+      if (sweeping) { p.vx += (1500 + p.y / H * 900) * dt * 2.2; p.vy -= rr(0, 1700) * dt; p.w += 20 * dt; }
+      p.px = p.x; p.py = p.y; p.ox = p.vx; p.oy = p.vy; p.x += p.vx * dt; p.y += p.vy * dt; p.floor = p.wall = false; p.touch = false;
+    }
+    // Neighbours are found through a grid, so a big pile stays cheap.
+    var cell = V.r * 2, cols = Math.ceil(W / cell) + 2, map = {};
+    for (i = 0; i < n; i++) { p = P[i]; if (p.ghost) continue; p.cx = clamp(Math.floor(p.x / cell), -1, cols) + 1; p.cy = Math.floor(p.y / cell) + 60; var key = p.cy * 1000 + p.cx; (map[key] || (map[key] = [])).push(i); }
+    var pairs = [], NB = [0, 1, 999, 1000, 1001];
+    for (i in map) { var A1 = map[i], base = +i; for (var b = 0; b < 5; b++) { var B1 = map[base + NB[b]]; if (!B1) continue; for (j = 0; j < A1.length; j++) for (var m = b ? 0 : j + 1; m < B1.length; m++) pairs.push(A1[j], B1[m]); } }
+    for (it = 0; it < 4; it++) {
+      for (i = 0; i < pairs.length; i += 2) {
+        p = P[pairs[i]]; q = P[pairs[i + 1]];
+        var dx = q.x - p.x, dy = q.y - p.y, R = p.r + q.r, d2 = dx * dx + dy * dy; if (d2 >= R * R) continue;
+        var d = Math.sqrt(d2) || 0.01, o = (R - d) * 0.5 * 0.9; dx /= d; dy /= d;
+        var wp = q.r / R * 2, wq = p.r / R * 2; wp = p.corn && !q.corn ? 0.2 : wp; wq = q.corn && !p.corn ? 0.2 : wq;
+        p.x -= dx * o * wp; p.y -= dy * o * wp; q.x += dx * o * wq; q.y += dy * o * wq; p.touch = q.touch = true;
+        // Popcorn is rough: touching pieces hold on to each other.
+        var tx = -dy, ty = dx, sl = ((q.x - q.px) - (p.x - p.px)) * tx + ((q.y - q.py) - (p.y - p.py)) * ty, fr = sl * 0.05;
+        p.x += tx * fr; p.y += ty * fr; q.x -= tx * fr; q.y -= ty * fr;
+      }
+      for (i = 0; i < n; i++) {
+        p = P[i];
+        if (!sweeping) { if (p.x < p.r) { p.x = p.r; p.wall = true; } else if (p.x > W - p.r) { p.x = W - p.r; p.wall = true; } }
+        if (p.ghost) continue;
+        if (p.y > H - p.r) { p.y = H - p.r; p.floor = true; if (!sweeping) p.x -= (p.x - p.px) * 0.12; }
+      }
+    }
+    for (var id in fingers) plough(fingers[id]);
+    // Pieces lying still stay put. The longer nothing happens, the sooner they settle, so a pile never trembles.
+    var fast = 0, sum = 0, hold = 0.0022 + clamp((V.quiet - 1) / 2, 0, 1) * 0.06;
+    for (i = 0; i < n; i++) {
+      p = P[i]; var mx = p.x - p.px, my = p.y - p.py;
+      if (!sweeping && !p.ghost && (p.floor || p.touch) && mx * mx + my * my < hold) { p.x = p.px; p.y = p.py; p.vx = p.vy = 0; p.w *= 0.7; continue; }
+      p.vx = mx / dt; p.vy = my / dt;
+      var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy), top = 2600; if (sp > top) { p.vx *= top / sp; p.vy *= top / sp; sp = top; }
+      // Bounce off the bottom and the sides.
+      var e = p.corn ? 0.28 : 0.42;
+      if (p.floor && p.oy > 150) { p.vy = -p.oy * e; if (!p.corn && V.t - V.moved > 0.022) { V.moved = V.t; try { tick((p.x / W * 2 - 1) * 0.8, clamp(p.oy / 900, 0.1, 0.55)); } catch (er) {} } }
+      if (p.wall && Math.abs(p.ox) > 120) p.vx = -p.ox * 0.4;
+      if (p.floor || p.touch) { p.w += (p.vx / p.r * 0.7 - p.w) * 0.12; } else p.w *= 1 - 0.3 * dt;
+      p.rot += p.w * dt; if (sp > fast) fast = sp; if (p.corn && !p.ghost) sum += Math.min(sp, 900);
+    }
+    V.fast = fast; V.stir = V.stir ? V.stir + (sum - V.stir) * 0.08 : sum;
+  }
+  // A finger is a round thing pushed through the pile: it shoves pieces out of the way and drags them along.
+  function plough(f) {
+    var R = V.r * 1.55;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i]; if (p.ghost) continue; var dx = p.x - f.x, dy = p.y - f.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01, need = R + p.r;
+      if (d >= need) continue;
+      var k = 1 - d / need, push = (need - d) * 0.22;
+      p.x += dx / d * push + clamp(f.vx, -2400, 2400) * STEP * k * 1.15; p.y += dy / d * push + clamp(f.vy, -2400, 2400) * STEP * k * 1.15; p.touch = false;
+    }
+  }
+
+  function frame(now) {
+    if (!V || !V.on) return;
+    var dt = V.last ? Math.min((now - V.last) / 1000, 0.05) : 1 / 60; V.last = now; V.t += dt; V.acc += dt;
+    while (plan.length && plan[0].t <= V.t) { var o = plan.shift(); try { o.fn(); } catch (e) { if (window.console) console.error(e); } if (!V) return; }
+    // Hot kernels jump about.
+    if (heat === 2 && !quick && !sweeping) for (var i = 0; i < P.length; i++) if (!P[i].corn && P[i].floor && rnd() < dt * V.rattle) { P[i].vy -= rr(120, 430); P[i].vx += rr(-90, 90); }
+    if (heat === 2) V.rattle = Math.min(7, V.rattle + dt * 1.6);
+    if ((heat < 3 || busy) && !quick && !sweeping && steam.length < 9 && rnd() < dt * (0.9 + heat * 0.8)) steam.push({ x: rr(0, 1) * V.W, y: V.H + 20, vy: rr(-85, -45), r: rr(50, 95), a: 0.6, life: rr(2.6, 4.2), t: 0, ph: rnd() * TAU });
+    for (var n = 0; V.acc >= STEP && n < 7; n++) { V.acc -= STEP; step(STEP); }
+    if (V.acc > STEP) V.acc = 0;
+    for (var id in fingers) { var f = fingers[id]; f.vx *= 0.7; f.vy *= 0.7; }
+    if (sweeping) { P = P.filter(function (p) { return p.x < V.W + p.vis + 10; }); sweeping += dt; if ((!P.length && !big.length) || sweeping > 2.4) { reset(); return; } }
+    loopSet("rustle", heat === 3 ? clamp((V.stir || 0) / 40000, 0, 0.3) : 0, 0.05);
+    advance(dt); draw();
+    // Once the pile has come to rest the loop stops, so it costs nothing until it is touched.
+    var held = false; for (id in fingers) held = true;
+    V.quiet = (held || plan.length || sweeping || heat < 3) ? 0 : V.quiet + dt;
+    V.still = (V.fast > 14 || held || plan.length || big.length || sweeping || heat < 3) ? 0 : V.still + dt;
+    if ((V.still > 0.5 || V.quiet > 9) && !steam.length) { V.on = false; loopSet("rustle", 0, 0.05); return; }
+    requestAnimationFrame(frame);
+  }
+  function advance(dt) {
+    steam = steam.filter(function (s) { s.t += dt; s.y += s.vy * dt; s.x += Math.sin(s.t * 1.4 + s.ph) * 14 * dt; s.r += 16 * dt; return s.t < s.life; });
+    big = big.filter(function (b) { b.vy += G * 0.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.w * dt; return b.y < V.H + b.r * 1.5 || b.vy < 0; });
+  }
+  function draw() {
+    if (!V) return; var g = V.g, s = V.s, i, p, d; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, V.c.width, V.c.height);
+    if (steamImg) for (i = 0; i < steam.length; i++) { p = steam[i]; var k = p.t / p.life; g.globalAlpha = p.a * Math.sin(Math.min(1, k * 1.05) * PI); g.setTransform(s, 0, 0, s, p.x * s, p.y * s); g.drawImage(steamImg, -p.r, -p.r, p.r * 2, p.r * 2); }
+    g.globalAlpha = 1;
+    for (i = 0; i < P.length; i++) {
+      p = P[i]; if (!p.img) continue; var co = Math.cos(p.rot) * s, si = Math.sin(p.rot) * s; d = p.vis * (p.corn ? 1.3 : 1.18);
+      g.setTransform(co, si, -si, co, p.x * s, p.y * s); g.drawImage(p.img, -d, -d, d * 2, d * 2);
+    }
+    for (i = 0; i < big.length; i++) { p = big[i]; co = Math.cos(p.rot) * s; si = Math.sin(p.rot) * s; g.setTransform(co, si, -si, co, p.x * s, p.y * s); g.drawImage(p.img, -p.r, -p.r, p.r * 2, p.r * 2); }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /* ================= Turning up the heat ================= */
+  function shake(cls) {
+    var m = document.querySelector("main"); if (quick || !m) return;
+    m.classList.remove("kf-bump", "kf-boom"); void m.offsetWidth; m.classList.add(cls);
+    clearTimeout(m._kfb); m._kfb = setTimeout(function () { m.classList.remove("kf-bump", "kf-boom"); }, 480);
+  }
+  function setHeat(h) {
+    heat = h; if (h) document.body.setAttribute("data-heat", h); else document.body.removeAttribute("data-heat");
+    Array.prototype.forEach.call(document.querySelectorAll(SEL + " .corn"), function (l) { l.classList.toggle("lit", h > 0); });
+    if (!pill) return;
+    pill.querySelector(".lbl").textContent = h === 3 ? "SWEEP IT UP" : "TURN IT UP";
+    pill.classList.toggle("sweep", h === 3); pill.classList.toggle("on", h === 1 || h === 2);
+    Array.prototype.forEach.call(pill.querySelectorAll(".pips i"), function (i, n) { i.classList.toggle("on", n < h); });
+  }
+  function turnUp() {
+    if (busy || sweeping) return;
+    if (heat === 3) { extra(); return; }
+    if (!build()) return; bakeAll();
+    clearTimeout(coolT); if (heat < 2) coolT = setTimeout(cool, 25000);
+    setHeat(heat + 1); if (heat !== 2) lift(); wake();
+    if (heat === 1) {
+      glow.classList.remove("rest"); V.c.classList.remove("fade", "fades"); V.stir = V.fast = 0;
+      try { igniteSound(); loopOn("sizzle"); loopSet("sizzle", 0.05, 0.5); } catch (e) {}
+      buzz(20);
+    } else if (heat === 2) {
+      V.rattle = 0.6; coolT = setTimeout(cool, 25000);
+      try { au(); loopOn("sizzle"); loopSet("sizzle", 0.11, 0.4); } catch (e) {}
+      var n = Math.round(clamp(V.W / 13, 26, 60)), i;
+      if (quick) { for (i = 0; i < n; i++) P.push(seed(rr(0.03, 0.97) * V.W, V.H - rr(8, 40))); settle(160); }
+      else for (i = 0; i < n; i++) (function (at) { plan.push({ t: V.t + at, fn: function () { var p = seed(rr(0.04, 0.96) * V.W, -12); p.vy = rr(500, 900); p.vx = rr(-60, 60); p.w = rr(-14, 14); P.push(p); } }); })(rr(0, 0.55));
+      plan.sort(function (a, b) { return a.t - b.t; });
+      shake("kf-bump"); buzz([12, 30, 12, 30, 12]);
+    } else burst();
+  }
+  // Keep the signal readable: bring the line up to the middle of the screen, clear of the button and the pile.
+  function lift() {
+    var line = owner && owner.querySelector(".corn"); if (!line) return; var b = line.getBoundingClientRect();
+    if (b.bottom > V.H * 0.58 || b.top < 60) { try { window.scrollBy({ top: b.bottom - V.H * 0.52, behavior: quick ? "auto" : "smooth" }); } catch (e) { window.scrollBy(0, b.bottom - V.H * 0.52); } }
+  }
+  function wanted() { return Math.round(clamp(V.W * V.H * 0.23 / (PI * Math.pow(V.r * 0.7, 2) / 0.84), 60, 210)); }
+  function settle(steps) { for (var i = 0; i < steps; i++) step(STEP); }
+  function burst() {
+    clearTimeout(coolT); busy = true; plan = [];
+    try { au(); loopOn("rustle"); loopSet("sizzle", 0.16, 0.1); } catch (e) {}
+    var N = wanted(), i, T = V.t;
+    if (quick) {   // no flight: the finished pile fades in
+      V.c.classList.add("fade"); V.c.classList.remove("fades"); P = [];
+      for (i = 0; i < N; i++) { var p = seed(rr(0.05, 0.95) * V.W, V.H - rr(20, V.H * 0.8)); burstOpen(p, 0); p.ghost = false; p.vx = p.vy = 0; P.push(p); }
+      settle(420); draw(); void V.c.offsetWidth; V.c.classList.add("fades"); V.c.classList.remove("fade");
+      for (i = 0; i < 9; i++) setTimeout(function () { try { popSound(rr(-0.7, 0.7), rr(0.3, 0.6)); } catch (e) {} }, 60 + i * rr(80, 130));
+      done(); return;
+    }
+    // Popping the way a real pan does: a first eruption, a thick flurry, then slower and slower, and one straggler.
+    var at = [], first = Math.round(N * 0.24);
+    for (i = 0; i < N - 4; i++) at.push(i < first ? rr(0, 0.16) : 0.15 + Math.pow(rnd(), 1.35) * 2.3);
+    at.push(2.75, 3.05, 3.5, 4.6);
+    at.sort(function (a, b) { return a - b; });
+    at.forEach(function (s, n) { plan.push({ t: T + s, fn: function () { popOne(s < 0.2 ? rr(0.3, 1.0) : n >= N - 4 ? rr(0.2, 0.4) : rr(0.22, 0.8), s < 0.2 ? 0.5 : n >= N - 4 ? 0.95 : rr(0.45, 0.8)); if (n % 6 === 0) buzz(12); } }); });
+    // A few fly right past your face.
+    for (i = 0; i < 5; i++) (function (s, k) { plan.push({ t: T + s, fn: function () { var r = V.r * rr(2.8, 4.4); big.push({ x: (k + 0.5) / 5 * V.W + rr(-30, 30), y: V.H + r, vx: rr(-140, 140), vy: -Math.sqrt(2 * G * 0.8 * V.H * rr(0.75, 1.15)), r: r, rot: rnd() * TAU, w: rr(-5, 5), img: corn[Math.floor(rnd() * corn.length)] }); } }); })(rr(0, 0.9), i);
+    plan.push({ t: T + 3.2, fn: done }); plan.sort(function (a, b) { return a.t - b.t; });
+    try { boomSound(); } catch (e) {} shake("kf-boom"); buzz([60, 30, 40, 20, 30]);
+  }
+  function done() {
+    busy = false; if (!V) return; glow.classList.add("rest"); pill.classList.add("on"); loopOff("sizzle", 0.6);
+  }
+  // The line still works once it has popped: a few more jump out, until the pile is big enough.
+  function extra() {
+    var room = Math.round(wanted() * 1.3) - P.length, n = Math.min(8, room), i;
+    try { au(); } catch (e) {}
+    if (quick) return;
+    if (n <= 0) { for (i = 0; i < P.length; i++) { P[i].vy -= rr(100, 480); P[i].vx += rr(-90, 90); } shake("kf-bump"); }
+    for (i = 0; i < n; i++) plan.push({ t: V.t + rr(0, 0.5), fn: function () { popOne(rr(0.25, 0.7), 0.7); } });
+    plan.sort(function (a, b) { return a.t - b.t; }); buzz(15); wake();
+  }
+  function cool() { if (heat === 1) reset(); else if (heat === 2) sweep(); }
+  function sweep() {
+    if (busy || sweeping || !V) return; clearTimeout(coolT); plan = []; fingers = {};
+    pill.classList.remove("on"); glow.classList.add("rest"); loopOff("sizzle", 0.2); buzz(20);
+    try { whoosh(); } catch (e) {}
+    if (quick) { V.c.classList.add("fades", "fade"); busy = true; setTimeout(function () { busy = false; reset(); }, 620); return; }
+    sweeping = 0.001; wake();
+  }
+  function reset() {
+    clearTimeout(coolT); loopOff("sizzle", 0.4); loopOff("rustle", 0.1); plan = []; P = []; big = []; steam = []; fingers = {}; sweeping = 0; busy = false;
+    setHeat(0); if (V) { V.on = false; draw(); }
+    // Let the glow fade before taking the layers away, unless it is lit again first.
+    setTimeout(function () { if (!heat) tear(); }, 1300);
+  }
+
+  /* ================= Touch ================= */
+  // Only a touch that starts on the popcorn moves it; anywhere else the page scrolls and taps as usual.
+  function onPile(x, y) {
+    if (!V || heat !== 3 || sweeping) return false;
+    for (var i = 0; i < P.length; i++) { var p = P[i]; if (p.ghost || !p.corn) continue; var dx = p.x - x, dy = p.y - y, R = p.vis + 6; if (dx * dx + dy * dy < R * R) return true; }
+    return false;
+  }
+  function ours(e) { return !!(pill && e.target && pill.contains(e.target)); }
+  function down(id, x, y) { fingers[id] = { x: x, y: y, vx: 0, vy: 0, t: performance.now() }; buzz(6); wake(); }
+  function move(id, x, y) {
+    var f = fingers[id]; if (!f) return; var t = performance.now(), dt = Math.max(0.008, (t - f.t) / 1000);
+    f.vx = f.vx * 0.4 + (x - f.x) / dt * 0.6; f.vy = f.vy * 0.4 + (y - f.y) / dt * 0.6; f.x = x; f.y = y; f.t = t; wake();
+  }
+  document.addEventListener("touchstart", function (e) {
+    if (heat !== 3 || ours(e)) return;
+    for (var i = 0, hit = false; i < e.changedTouches.length; i++) { var c = e.changedTouches[i]; if (onPile(c.clientX, c.clientY)) { hit = true; down("t" + c.identifier, c.clientX, c.clientY); } }
+    if (hit && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("touchmove", function (e) {
+    if (heat !== 3) return;
+    for (var i = 0, mine = false; i < e.changedTouches.length; i++) { var c = e.changedTouches[i]; if (fingers["t" + c.identifier]) { mine = true; move("t" + c.identifier, c.clientX, c.clientY); } }
+    if (mine && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  ["touchend", "touchcancel"].forEach(function (n) { document.addEventListener(n, function (e) { for (var i = 0; i < e.changedTouches.length; i++) delete fingers["t" + e.changedTouches[i].identifier]; }); });
+  var eat = false;   // a mouse press on the pile must not also click what is underneath
+  document.addEventListener("mousedown", function (e) { eat = false; if (e.button || ours(e) || !onPile(e.clientX, e.clientY)) return; e.preventDefault(); eat = true; down("m", e.clientX, e.clientY); }, true);
+  document.addEventListener("mousemove", function (e) { if (fingers.m) move("m", e.clientX, e.clientY); });
+  document.addEventListener("mouseup", function () { delete fingers.m; });
+  window.addEventListener("blur", function () { fingers = {}; });
+  document.addEventListener("click", function (e) {
+    if (eat) { eat = false; if (e.detail && !ours(e)) { e.preventDefault(); e.stopPropagation(); return; } }
+  }, true);
+
+  /* ================= Wiring ================= */
+  function lineAt(t) { return t && t.closest ? t.closest(SEL + ".typed .corn") : null; }
+  document.addEventListener("click", function (e) {
+    // A tap on a damaged letter only decodes the letter.
+    var l = lineAt(e.target); if (l && !e.target.closest(".cx")) { owner = l.closest(".tx"); turnUp(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
+    var l = lineAt(e.target); if (l && e.target === l) { e.preventDefault(); owner = l.closest(".tx"); turnUp(); }
+  });
+  // Get the popcorn ready, and open the sound channel, during the visitor's own TUNE IN tap.
+  Array.prototype.forEach.call(posts, function (tx) {
+    var art = tx.closest("article"), btn = art && art.querySelector(".tunebtn");
+    if (btn) btn.addEventListener("click", function () { try { au(); } catch (e) {} bake(); });
   });
 })();
 </script>
