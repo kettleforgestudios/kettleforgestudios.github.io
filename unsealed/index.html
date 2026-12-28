@@ -131,7 +131,7 @@ input[type=search]{width:100%;font:16px Archivo,sans-serif;padding:10px 12px;bor
 .toon-play:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* shapes */
 .shape{cursor:pointer}
-.shape svg{background:var(--night)}
+.shape img{background:var(--night);aspect-ratio:16/11}
 .shape .count{font:28px "Special Elite",monospace;color:var(--red)}
 /* news */
 .drops{display:grid;gap:8px;margin:16px 0}
@@ -262,7 +262,7 @@ const DECADES=[['1940s',14],['1950s',129],['1960s',36],['1970s',16],['1980s',2],
 const SHAPES_RAW={lights:'0x9 1x6 2x2 3x7 5x7 9x1 10x4 11x4 12x4 13x4 16x4 17x2 18x3 19x6 21x3 22x2 23x3 24x1 30x2 31x2 34x1 35x2 40x1 52x1 53x2 54x1 57x1 63x1 71x1 77x1 78x1 93x1 95x1 96x1 xx9',
 discs:'0x12 2x22 21x1 24x2 27x1 36x1 42x1 61x1 xx5',spheres:'0x2 3x4 4x6 6x2 8x1 10x2 14x2 18x1 21x1 24x1 33x1 36x1 50x1 55x1 72x1 83x1 xx4',
 orbs:'1x2 3x2 10x6 21x1 23x1 xx7',balloons:'0x3 2x3 7x4 11x1 12x1 19x1 33x1 35x2 55x1 71x1',triangles:'1x1 10x2 17x1 26x1 30x4 63x1 93x1 94x1 xx2',
-cylinders:'4x1 7x1 12x1 31x1 75x1 xx1',diamonds:'5x1 26x1 37x1',tictacs:'38x2'};
+cylinders:'4x1 7x1 12x1 31x1 38x2 75x1 xx1',diamonds:'5x1 26x1 37x1'};
 const SHAPES=[
  {k:'lights',name:'Lights',n:101,txt:'Glowing points with no clear body. Often seen at night, sometimes changing color.'},
  {k:'discs',name:'Discs and saucers',n:46,txt:'The classic flying saucer: a flat, round body, sometimes with a dome.'},
@@ -270,9 +270,8 @@ const SHAPES=[
  {k:'orbs',name:'Orbs',n:19,txt:'Glowing balls of light. The Sandia files describe green ones.'},
  {k:'balloons',name:'Balloons',n:18,txt:'Not a shape of mystery craft, but balloons come up again and again in the files.'},
  {k:'triangles',name:'Triangles',n:14,txt:'Three-cornered craft, often with a light at each corner.'},
- {k:'cylinders',name:'Cylinders and cigars',n:6,txt:'Long tube shapes, sometimes metallic, sometimes with parts sticking out.'},
- {k:'diamonds',name:'Diamonds',n:3,txt:'Four-pointed, kite-like outlines.'},
- {k:'tictacs',name:'Tic tacs',n:2,txt:'A smooth white capsule with no wings, nicknamed after the breath mint.'}
+ {k:'cylinders',name:'Cylinders, cigars and tic tacs',n:8,txt:'Long tube shapes, sometimes metallic, sometimes with parts sticking out. Tic tacs are smooth white capsules with no wings, nicknamed after the breath mint.'},
+ {k:'diamonds',name:'Diamonds',n:3,txt:'Four-pointed, kite-like outlines.'}
 ];
 const STORIES=[
  {id:'d215',cover:2,shape:'lights',loc:0,title:'The Washington lights',when:'July 20, 1952',where:'Washington, D.C., near Andrews Air Force Base',file:'DOW-UAP-D215',kind:'Air Intelligence Information Report',agency:'Department of War',drop:'Dec 11, 2026',
@@ -325,7 +324,7 @@ const STORIES=[
    [{img:'/unsealed/art/vineyard-cylinder-3.jpg'},'It drops fast and changes direction twice.'],
    [{img:'/unsealed/art/vineyard-cylinder-4.jpg'},'About 20 seconds later it\'s gone at high speed. The Air Force office says it didn\'t investigate any further.']
   ]},
- {id:'pr065',cover:2,shape:'tictacs',loc:38,title:'The "tic tac" clip',when:'2024',where:'Southeastern United States',file:'DOW-UAP-PR065',kind:'38-second infrared video',agency:'Department of War',drop:'May 22, 2026',
+ {id:'pr065',cover:2,shape:'cylinders',loc:38,title:'The "tic tac" clip',when:'2024',where:'Southeastern United States',file:'DOW-UAP-PR065',kind:'38-second infrared video',agency:'Department of War',drop:'May 22, 2026',
   video:{src:'/unsealed/video/tic-tac.mp4',poster:'/unsealed/video/tic-tac-poster.jpg'},
   thumb:'/unsealed/art/tic-tac-card.jpg',
   teaser:'A Coast Guard infrared video with a famous nickname in its title.',
@@ -416,13 +415,8 @@ function scene(sp,seed){
  if(sp.q){const[qx,qy]=Array.isArray(sp.q)?sp.q:[160,120];s+=`<g><ellipse cx="${qx}" cy="${qy}" rx="30" ry="22" fill="#fff" stroke="#111" stroke-width="2"/><text x="${qx}" y="${qy+10}" text-anchor="middle" font-family="Comic Neue,cursive" font-weight="700" font-size="26">?!</text></g>`}
  return wrapSvg(s,seed)}
 function wrapSvg(s,seed,ir){const f=ir?`<defs><pattern id="n${seed}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#fff"/></pattern></defs>`:'';return `<svg viewBox="0 0 320 220" role="img" aria-hidden="true">${f}${s}</svg>`}
-function shapeArt(k,i){const sp={sky:'night',g:'none',o:[]};
- const m={lights:[{t:'light',x:120,y:90,c:'#ff5a4f'},{t:'light',x:170,y:70,c:'#ffb347'},{t:'light',x:215,y:100,c:'#7dff8a'}],discs:[{t:'disc',x:160,y:100,s:1.8}],spheres:[{t:'light',x:160,y:100,c:'#d0d8e8'}],orbs:[{t:'orb',x:130,y:100},{t:'orb',x:200,y:80}],balloons:[],triangles:[{t:'tri',x:160,y:105,s:1.6}],cylinders:[{t:'cyl',x:160,y:105,s:1.4}],diamonds:[],tictacs:[{t:'tictac',x:160,y:105,s:2.2}]};
- sp.o=m[k];let s=scene(sp,i+50);
- if(k==='spheres')s=s.replace('</svg>','<circle cx="160" cy="100" r="34" fill="#cfd6e3" stroke="#111" stroke-width="2"/><ellipse cx="148" cy="88" rx="10" ry="6" fill="#fff" opacity=".8"/></svg>');
- if(k==='balloons')s=s.replace('</svg>','<g transform="translate(160 90)"><ellipse rx="30" ry="36" fill="#f2f2f2" stroke="#111" stroke-width="2"/><path d="M0 36 v40" stroke="#fff" stroke-width="2"/><rect x="-8" y="76" width="16" height="12" fill="#e2462c" stroke="#111" stroke-width="2"/></g></svg>');
- if(k==='diamonds')s=s.replace('</svg>','<path d="M160 60 L195 105 L160 150 L125 105Z" fill="#8a7dff" stroke="#111" stroke-width="2"/></svg>');
- return s}
+// Shape cards: one still per shape in the cartoons' style, unsealed/art/shape-<k>.jpg
+function shapeArt(k){return art(`/unsealed/art/shape-${k}.jpg`)}
 
 /* ---------- map ---------- */
 const svg=$('#map'),gS=$('#spots');
@@ -522,7 +516,7 @@ function renderStory(id){const i=STORIES.findIndex(x=>x.id===id);if(i<0)return f
 let pendingLoc=null;
 
 /* ---------- shapes ---------- */
-$('#shapeCards').innerHTML=SHAPES.map((s,i)=>`<button class="card shape" data-k="${s.k}">${shapeArt(s.k,i)}<div><span class="count">${s.n}</span><h3>${esc(s.name)}</h3><p>${esc(s.txt)}</p></div></button>`).join('');
+$('#shapeCards').innerHTML=SHAPES.map(s=>`<button class="card shape" data-k="${s.k}">${shapeArt(s.k)}<div><span class="count">${s.n}</span><h3>${esc(s.name)}</h3><p>${esc(s.txt)}</p></div></button>`).join('');
 $('#shapeCards').addEventListener('click',e=>{const b=e.target.closest('.shape');if(!b)return;stopPlay();shape=b.dataset.k;drop=-1;sel=null;chips();banner();location.hash='map'});
 
 /* ---------- news ---------- */
